@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التحليل الإقليمي — محرك GEO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;overflow-x:hidden;min-height:100vh}
+
+    /* Background */
+    .bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:
+        radial-gradient(circle at 10% 10%,rgba(59,130,246,.1) 0%,transparent 40%),
+        radial-gradient(circle at 90% 90%,rgba(251,191,36,.07) 0%,transparent 40%),
+        radial-gradient(circle at 50% 50%,rgba(16,185,129,.05) 0%,transparent 60%);
+      filter:blur(80px);animation:mesh 20s infinite alternate ease-in-out}
+    @keyframes mesh{0%{transform:scale(1)}100%{transform:scale(1.08) translate(2%,2%)}}
+    .bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+      background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
+      background-size:32px 32px;opacity:.5}
+
+    /* Nav */
+    nav{position:fixed;top:0;left:0;right:0;z-index:1000;
+      background:rgba(3,7,18,.85);backdrop-filter:blur(24px);
+      border-bottom:1px solid var(--border);
+      height:68px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 40px}
+    .nav-logo img{height:34px}
+    .nav-links{display:flex;gap:24px;align-items:center}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;transition:.3s}
+    .nav-links a:hover{color:#fff}
+    .nav-back{display:flex;align-items:center;gap:7px;padding:8px 18px;
+      background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);
+      border-radius:9px;color:var(--blue);font-size:13px;font-weight:700;
+      text-decoration:none;transition:all .25s}
+    .nav-back:hover{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.4)}
+
+    /* Wrapper */
+    .wrapper{max-width:1200px;margin:0 auto;padding:100px 28px 80px;position:relative;z-index:1}
+
+    /* Hero */
+    .hero{text-align:center;margin-bottom:48px}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;
+      background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);
+      border-radius:100px;padding:8px 20px;font-size:12.5px;color:var(--muted);
+      margin-bottom:20px}
+    .hero h1{font-size:clamp(28px,4vw,48px);font-weight:900;line-height:1.2;margin-bottom:14px;
+      background:linear-gradient(135deg,#fff 0%,#fbbf24 50%,#3b82f6 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .hero p{color:var(--muted);font-size:15px;max-width:600px;margin:0 auto}
+
+    /* Search */
+    .search-box{display:flex;gap:10px;max-width:700px;margin:0 auto 40px;
+      background:rgba(0,0,0,.3);border:1px solid var(--border);
+      border-radius:14px;padding:6px}
+    .search-input{flex:1;background:transparent;border:none;color:#fff;
+      padding:13px 18px;font-size:14.5px;font-family:var(--font);min-width:0}
+    .search-input:focus{outline:none}
+    .search-input::placeholder{color:var(--dim)}
+    .search-select{background:rgba(255,255,255,.05);border:1px solid var(--border);
+      color:#fff;padding:10px 14px;border-radius:9px;font-family:var(--font);
+      font-size:13px;cursor:pointer}
+    .search-select option{background:#0f172a}
+    .search-btn{background:linear-gradient(135deg,var(--blue),var(--cyan));
+      color:#fff;border:none;padding:13px 28px;border-radius:10px;
+      font-family:var(--font);font-size:14px;font-weight:800;cursor:pointer;
+      white-space:nowrap;transition:all .3s;display:flex;align-items:center;gap:8px}
+    .search-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,130,246,.4)}
+    .search-btn:disabled{opacity:.6;pointer-events:none}
+
+    /* Loader */
+    #loader{display:none;text-align:center;padding:60px 20px}
+    .loader-ring{width:60px;height:60px;border:3px solid rgba(59,130,246,.2);
+      border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loader-stage{font-size:14px;font-weight:700;color:var(--blue);margin-bottom:6px}
+    .loader-detail{font-size:12px;color:var(--muted)}
+    .progress-track{width:100%;max-width:400px;height:6px;background:rgba(255,255,255,.06);
+      border-radius:100px;overflow:hidden;margin:16px auto 0}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));
+      border-radius:100px;width:0%;transition:width .5s ease}
+
+    /* Results */
+    #results{display:none}
+
+    /* Overview panel */
+    .overview-panel{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(16,185,129,.05));
+      border:1px solid rgba(59,130,246,.2);border-radius:18px;padding:28px 32px;
+      margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+    .brand-name{font-size:28px;font-weight:900;color:#fff;margin-bottom:4px}
+    .industry-tag{font-size:13px;color:var(--muted)}
+    .industry-tag span{color:var(--blue);font-weight:700}
+
+    /* Summary metrics */
+    .summary-bar{background:var(--surface);border:1px solid var(--border);
+      border-radius:16px;padding:22px 28px;margin-bottom:24px;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+    .sum-metric{text-align:center}
+    .sum-val{font-size:18px;font-weight:900;margin-bottom:4px}
+    .sum-lbl{font-size:11.5px;color:var(--muted)}
+
+    /* Competitor pills */
+    .comp-pill{display:inline-flex;align-items:center;gap:5px;
+      background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.25);
+      border-radius:20px;padding:4px 12px;font-size:11.5px;color:#c4b5fd;font-weight:600}
+
+    /* Region cards grid */
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media(max-width:768px){.grid{grid-template-columns:1fr}}
+
+    /* Region card */
+    .r-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:16px;padding:24px;transition:all .3s var(--ease)}
+    .r-card:hover{border-color:rgba(59,130,246,.25);transform:translateY(-3px);
+      box-shadow:0 16px 40px rgba(0,0,0,.2)}
+    .r-card-head{display:flex;justify-content:space-between;align-items:center;
+      margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+    .r-card-title{font-size:15px;font-weight:800;color:#fff}
+    .r-card-sub{font-size:11px;color:var(--dim);margin-top:2px}
+
+    /* Status badges */
+    .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:10.5px;font-weight:700}
+    .badge-good{background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.3)}
+    .badge-warn{background:rgba(245,158,11,.15);color:#f59e0b;border:1px solid rgba(245,158,11,.3)}
+    .badge-bad{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+
+    /* Score ring */
+    .score-wrap{display:flex;align-items:center;gap:24px;margin-bottom:20px}
+    .score-ring{position:relative;width:90px;height:90px;flex-shrink:0}
+    .score-ring svg{transform:rotate(-90deg)}
+    .score-ring .ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:7}
+    .score-ring .ring-fill{fill:none;stroke-width:7;stroke-linecap:round;
+      stroke-dasharray:226;stroke-dashoffset:226;transition:stroke-dashoffset 1.4s ease}
+    .score-center{position:absolute;inset:0;display:flex;flex-direction:column;
+      align-items:center;justify-content:center}
+    .score-pct{font-size:20px;font-weight:900;line-height:1}
+    .score-lbl{font-size:9px;color:var(--muted)}
+
+    /* Metrics row */
+    .metrics-row{display:flex;gap:20px}
+    .m-item{text-align:center}
+    .m-val{font-size:22px;font-weight:900;line-height:1;margin-bottom:3px}
+    .m-lbl{font-size:11px;color:var(--muted)}
+
+    /* Competitor mentions */
+    .comp-section{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+    .comp-section-title{font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:600}
+    .comp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .comp-name{font-size:12px;color:#fff;width:110px;flex-shrink:0;font-weight:600}
+    .comp-bar-track{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:100px;overflow:hidden}
+    .comp-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+    .comp-count{font-size:11px;color:var(--muted);width:50px;text-align:left}
+
+    /* Evidence */
+    .evidence-section{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+    .evidence-title{font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:600}
+    .evidence-item{background:rgba(255,255,255,.025);border:1px solid var(--border);
+      border-right:3px solid var(--blue);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+    .evidence-q{font-size:11.5px;font-weight:700;color:#fff;margin-bottom:5px}
+    .evidence-a{font-size:11px;color:var(--muted);line-height:1.6;font-style:italic}
+
+    /* Error box */
+    .error-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);
+      border-radius:10px;padding:12px 14px;margin-top:14px}
+    .error-box-title{font-size:11.5px;color:#fca5a5;font-weight:700;margin-bottom:4px}
+    .error-box-text{font-size:11px;color:#fca5a5;line-height:1.6}
+
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:100px}
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+
+  <nav>
+    <a href="/" class="nav-logo">
+      <img src="https://mohrek.com/wp-content/uploads/2024/01/logo-3-1.png" alt="Mohrek">
+    </a>
+    <div class="nav-links">
+      <a href="/jobs.html">التحليلات</a>
+      <a href="/search.html">الكلمات</a>
+      <a href="/competitor-intel.html">المنافسون</a>
+      <a href="/ads.html">الإعلانات</a>
+    </div>
+    <a href="/portal.html" class="nav-back"><i class="fas fa-th-large"></i> لوحة التحكم</a>
+  </nav>
+
+  <div class="wrapper">
+    <div class="hero">
+      <div class="hero-badge"><i class="fas fa-globe-africa"></i> تحليل إقليمي بالذكاء الاصطناعي</div>
+      <h1>التحليل الجغرافي والإقليمي</h1>
+      <p>قس أداء ظهور علامتك التجارية عبر محركات البحث للذكاء الاصطناعي مقسمة بناءً على اللهجات والمناطق الجغرافية — الخليج، مصر، الشام، والنتائج العالمية. <strong style="color:#fbbf24">اختر صناعتك لنتائج أدق</strong> وتوصيات مخصصة.</p>
+    </div>
+
+    <form id="regionalForm">
+      <div class="search-box">
+        <input type="text" id="brandInput" class="search-input"
+          placeholder="أدخل اسم علامتك أو رابط الموقع (مثل: إحسان أو https://ehsan.sa)" required>
+        <select id="industryInput" class="search-select">
+          <option value="">اختر الصناعة (اختياري)</option>
+          <option value="retail">تجارة إلكترونية / متجر</option>
+          <option value="saas">برمجيات وخدمات</option>
+          <option value="agency">وكالة تسويق / استشارات</option>
+          <option value="media">إعلام / محتوى</option>
+          <option value="ecommerce_fashion">أزياء / ملابس</option>
+          <option value="food">غذاء / مطاعم</option>
+          <option value="real_estate">عقارات</option>
+          <option value="healthcare">صحة / طب</option>
+          <option value="education">تعليم</option>
+          <option value="other">أخرى</option>
+        </select>
+        <select id="regionTarget" class="search-select">
+          <option value="all">كل المناطق</option>
+          <option value="gulf_arabic">الخليج العربي</option>
+          <option value="egyptian_arabic">مصر</option>
+          <option value="modern_standard_arabic">الفصحى</option>
+          <option value="english_global">عالمي</option>
+        </select>
+        <button type="submit" class="search-btn" id="searchBtn">
+          <i class="fas fa-satellite-dish"></i> تحليل الظهور
+        </button>
+      </div>
+    </form>
+
+    <!-- Loader -->
+    <div id="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-stage" id="stageLabel">جارٍ تهيئة المحرك الجغرافي...</div>
+      <div class="loader-detail" id="stageDetail">نقوم بربط القنوات وتحليل اللهجات الإقليمية</div>
+      <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+    </div>
+
+    <!-- Results -->
+    <div id="results">
+
+      <!-- Overview -->
+      <div class="overview-panel">
+        <div>
+          <div class="brand-name" id="brandLabel"></div>
+          <div class="industry-tag">الصناعة: <span id="industryLabel">—</span></div>
+          <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px" id="competitorPills"></div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">الترتيب بين المنافسين</div>
+          <div style="font-size:32px;font-weight:900;color:var(--gold)" id="rankLabel">—</div>
+        </div>
+      </div>
+
+      <!-- Summary bar -->
+      <div class="summary-bar">
+        <div class="sum-metric">
+          <div class="sum-val" style="color:var(--emerald)" id="strongestRegion">—</div>
+          <div class="sum-lbl">أقوى تواجد إقليمي</div>
+        </div>
+        <div class="sum-metric">
+          <div class="sum-val" style="color:var(--red)" id="weakestRegion">—</div>
+          <div class="sum-lbl">أضعف تواجد إقليمي</div>
+        </div>
+        <div class="sum-metric">
+          <div class="sum-val" style="color:var(--blue)" id="arabicAvg">—</div>
+          <div class="sum-lbl">متوسط الظهور (العربي)</div>
+        </div>
+        <div class="sum-metric">
+          <div class="sum-val" style="color:var(--cyan)" id="globalAvg">—</div>
+          <div class="sum-lbl">متوسط الظهور (العالمي)</div>
+        </div>
+      </div>
+
+      <!-- Region cards -->
+      <div class="grid" id="regionCards"></div>
+    </div>
+  </div>
+
+  <script>
+    const regionNames = {
+      gulf_arabic:             'الخليج العربي',
+      egyptian_arabic:         'مصر',
+      modern_standard_arabic:  'العربية الفصحى (الشرق الأوسط)',
+      english_global:          'عالمي (إنجليزي)'
+    };
+
+    const regionColors = {
+      gulf_arabic:            '#3b82f6',
+      egyptian_arabic:        '#10b981',
+      modern_standard_arabic: '#a855f7',
+      english_global:         '#fbbf24'
+    };
+
+    // Animated progress
+    let pct = 0;
+    let pInterval;
+    function startProgress(){
+      pct = 0;
+      const stages = [
+        ['جارٍ تهيئة المحرك الجغرافي...','ربط القنوات وتحليل اللهجات'],
+        ['تحليل الخليج العربي...','استجواب نماذج الذكاء الاصطناعي'],
+        ['تحليل مصر والشام...','قياس الإشارات والمنافسين'],
+        ['تحليل الفصحى والعالمي...','تجميع النتائج النهائية'],
+        ['اكتمل التحليل!','جارٍ عرض النتائج...']
+      ];
+      let si = 0;
+      pInterval = setInterval(()=>{
+        pct = Math.min(pct + Math.random()*4, 95);
+        document.getElementById('progressBar').style.width = pct + '%';
+        const idx = Math.floor((pct/100)*stages.length);
+        const s = stages[Math.min(idx, stages.length-1)];
+        document.getElementById('stageLabel').textContent = s[0];
+        document.getElementById('stageDetail').textContent = s[1];
+      }, 400);
+    }
+    function stopProgress(){
+      clearInterval(pInterval);
+      document.getElementById('progressBar').style.width = '100%';
+    }
+
+    document.getElementById('regionalForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const brand  = document.getElementById('brandInput').value.trim();
+      const filter = document.getElementById('regionTarget').value;
+      const btn    = document.getElementById('searchBtn');
+
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('loader').style.display  = 'block';
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> جارٍ التحليل...';
+      startProgress();
+
+      try{
+        const industry = document.getElementById('industryInput').value || undefined;
+        const resp = await fetch('http://localhost:8001/api/geo/regional',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({brand, industry})
+        });
+        const data = await resp.json();
+        if(!data.ok) throw new Error(data.error||'خطأ في الخادم');
+        const res = data.result;
+
+        stopProgress();
+
+        // Overview
+        document.getElementById('brandLabel').textContent    = res.brand_analyzed || brand;
+        document.getElementById('industryLabel').textContent = res.industry || 'غير محدد';
+        document.getElementById('strongestRegion').textContent = regionNames[res.strongest] || res.strongest || '—';
+        document.getElementById('weakestRegion').textContent   = regionNames[res.weakest]   || res.weakest   || '—';
+        document.getElementById('arabicAvg').textContent  = (res.arabic_avg  || 0) + '%';
+        document.getElementById('globalAvg').textContent  = (res.global_avg  || 0) + '%';
+        document.getElementById('rankLabel').textContent  = res.estimated_rank && res.estimated_rank !== 'غير متوفر' ? '#' + res.estimated_rank : '—';
+
+        // Competitor pills
+        const pills = document.getElementById('competitorPills');
+        pills.innerHTML = '';
+        (res.competitors||[]).forEach(c=>{
+          const el = document.createElement('span');
+          el.className = 'comp-pill';
+          el.innerHTML = `<i class="fas fa-crosshairs" style="font-size:9px"></i> ${c}`;
+          pills.appendChild(el);
+        });
+
+        // Region cards
+        const container = document.getElementById('regionCards');
+        container.innerHTML = '';
+
+        for(const [key, d] of Object.entries(res.by_region||{})){
+          if(filter !== 'all' && filter !== key) continue;
+
+          const color = regionColors[key] || '#3b82f6';
+          const pctVal = d.visibility_pct || 0;
+          const offset = 226 - (226 * pctVal / 100);
+
+          // status badge
+          const statusMap = {
+            'Good':       ['badge-good','جيد ✓'],
+            'Needs Work': ['badge-warn','يحتاج تحسين'],
+            'Poor':       ['badge-bad','ضعيف'],
+            'قوي':        ['badge-good','قوي ✓'],
+            'متوسط':      ['badge-warn','متوسط'],
+            'ضعيف':       ['badge-bad','ضعيف'],
+          };
+          const [badgeClass, badgeText] = statusMap[d.status] || ['badge-warn', d.status||'—'];
+
+          // real competitors from Google CSE + AI mentions
+          let compHTML = '';
+          const realComps = d.real_competitors || [];
+          const aiMentions = d.competitor_mentions || {};
+          const allComps = realComps.length
+            ? realComps
+            : Object.keys(aiMentions).map(n => ({name: n, domain: '', snippet: ''}));
+          if(allComps.length){
+            const maxMentions = Math.max(...Object.values(aiMentions), 1);
+            const rows = allComps.slice(0,4).map(c => {
+              const cnt = aiMentions[c.name] || 0;
+              const pct = Math.round((cnt / maxMentions) * 100);
+              const domainLink = c.domain
+                ? '<a href="https://' + c.domain + '" target="_blank" style="font-size:10px;color:' + color + ';opacity:.7">' + c.domain + '</a>'
+                : '';
+              const snippetDiv = c.snippet
+                ? '<div style="font-size:10.5px;color:var(--dim);line-height:1.5">' + c.snippet.slice(0,100) + '...</div>'
+                : '';
+              return '<div style="margin-bottom:12px">'
+                + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">'
+                + '<span style="flex:1;font-size:12px;font-weight:600;color:#fff">' + c.name + '</span>'
+                + domainLink
+                + '<span style="font-size:11px;color:var(--muted)">' + cnt + ' إشارة AI</span>'
+                + '</div>'
+                + snippetDiv
+                + '<div class="comp-bar-track"><div class="comp-bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + color + ',' + color + '88)"></div></div>'
+                + '</div>';
+            }).join('');
+            compHTML = '<div class="comp-section">'
+              + '<div class="comp-section-title"><i class="fas fa-crosshairs" style="color:' + color + ';margin-left:5px"></i> منافسون حقيقيون في هذه المنطقة</div>'
+              + rows
+              + '</div>';
+          }
+
+          // evidence
+          let evHTML = '';
+          if(d.evidence && d.evidence.length){
+            evHTML = `
+              <div class="evidence-section">
+                <div class="evidence-title"><i class="fas fa-quote-right" style="color:${color};margin-left:5px"></i> عينة من الاستجوابات والنتائج</div>
+                ${d.evidence.slice(0,3).map(ev=>`
+                  <div class="evidence-item" style="border-right-color:${color}">
+                    <div class="evidence-q">س: ${ev.query}</div>
+                    <div class="evidence-a">"${ev.snippet}"</div>
+                  </div>`).join('')}
+              </div>`;
+          }
+
+          // error
+          let errHTML = '';
+          if(d.llm_diagnostics){
+            errHTML = `
+              <div class="error-box">
+                <div class="error-box-title"><i class="fas fa-exclamation-triangle"></i> خطأ في الاتصال</div>
+                <div class="error-box-text">${d.llm_diagnostics}</div>
+              </div>`;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'r-card';
+          card.innerHTML = `
+            <div class="r-card-head">
+              <div>
+                <div class="r-card-title">${regionNames[key]||key}</div>
+                <div class="r-card-sub">نسبة النجاح: ${d.success_rate||0}%</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+
+            <div class="score-wrap">
+              <div class="score-ring">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle class="ring-bg" cx="45" cy="45" r="36"/>
+                  <circle class="ring-fill" cx="45" cy="45" r="36"
+                    stroke="${color}" style="stroke-dashoffset:${offset}"/>
+                </svg>
+                <div class="score-center">
+                  <span class="score-pct" style="color:${color}">${pctVal}%</span>
+                  <span class="score-lbl">ظهور</span>
+                </div>
+              </div>
+              <div class="metrics-row">
+                <div class="m-item">
+                  <div class="m-val" style="color:${color}">${d.mentions||0}</div>
+                  <div class="m-lbl">الإشارات</div>
+                </div>
+                <div class="m-item">
+                  <div class="m-val" style="color:var(--muted)">${d.queries_tested||0}</div>
+                  <div class="m-lbl">الاستجوابات</div>
+                </div>
+              </div>
+            </div>
+
+            ${errHTML}
+            ${compHTML}
+            ${evHTML}
+          `;
+          container.appendChild(card);
+        }
+
+        document.getElementById('loader').style.display  = 'none';
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+
+      }catch(err){
+        stopProgress();
+        alert('حدث خطأ: ' + err.message);
+        document.getElementById('loader').style.display = 'none';
+      }finally{
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-satellite-dish"></i> تحليل الظهور';
+      }
+    });
+  </script>
+</body>
+</html>

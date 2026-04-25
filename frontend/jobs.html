@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تحليل المواقع — منصة محرك GEO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    .reveal{opacity:0;transform:translateY(20px);transition:all .6s cubic-bezier(.16,1,.3,1)}
+    .reveal.show{opacity:1;transform:translateY(0)}
+    nav{position:sticky;top:0;z-index:1000;border-bottom:1px solid var(--border);background:rgba(3,7,18,.85);backdrop-filter:blur(32px);height:80px;display:flex;align-items:center}
+    .nav-inner{max-width:1200px;margin:0 auto;padding:0 32px;width:100%;display:flex;justify-content:space-between;align-items:center}
+    .nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .wrap{max-width:1200px;margin:0 auto;padding:40px 24px}
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;direction:rtl;overflow-x:hidden}
+
+    /* Backgrounds */
+    .bg-mesh{position:fixed;inset:0;z-index:-2;
+      background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.1) 0%,transparent 40%),
+                 radial-gradient(circle at 90% 80%,rgba(251,191,36,.08) 0%,transparent 40%),
+                 radial-gradient(circle at 50% 50%,rgba(6,182,212,.05) 0%,transparent 60%);
+      filter:blur(80px);animation:mesh 20s infinite alternate ease-in-out}
+    @keyframes mesh{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.1) translate(2%,2%)}}
+    .bg-grid{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px;opacity:.5}
+
+    /* Navigation */
+    nav{position:sticky;top:0;z-index:1000;border-bottom:1px solid var(--border);background:rgba(3,7,18,.80);backdrop-filter:blur(24px);height:70px;display:flex;align-items:center}
+    .nav-inner{max-width:1400px;margin:0 auto;padding:0 24px;width:100%;display:flex;justify-content:space-between;align-items:center}
+    .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .logo-box{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;box-shadow:0 4px 16px rgba(59,130,246,0.4)}
+    .nav-links{display:flex;gap:22px}
+    .nav-link{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;transition:.3s;padding:8px}
+    .nav-link:hover{color:#fff}
+    .nav-link.active{color:var(--gold);}
+    .nav-user{display:flex;align-items:center;gap:16px}
+    .user-info{text-align:right}
+    .user-name{font-weight:800;color:#fff;font-size:13px}
+    .user-email{font-size:11px;color:var(--muted)}
+    .user-avatar{width:40px;height:40px;border-radius:10px;background:var(--gold-grad);display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:18px}
+    .logout-btn{padding:8px 16px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red);border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;transition:.3s}
+    .logout-btn:hover{background:rgba(239,68,68,.2)}
+
+    .wrap{max-width:1400px;margin:0 auto;padding:40px 24px}
+
+    /* Header & Analysis Form wrapper */
+    .header-card{background:var(--bg-elevated);border:1px solid var(--border);border-top:3px solid var(--blue);border-radius:24px;padding:40px;backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(0,0,0,0.3);position:relative;overflow:hidden;margin-bottom:40px}
+    .header-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(59,130,246,0.1),transparent);pointer-events:none}
+    
+    .page-header{margin-bottom:32px;text-align:center;position:relative;z-index:1}
+    .label{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.1);color:var(--cyan);padding:6px 16px;border-radius:100px;font-size:12px;font-weight:700;margin-bottom:16px;border:1px solid rgba(59,130,246,0.25)}
+    .page-title{font-size:clamp(32px,6vw,54px);font-weight:900;margin-bottom:12px;background:var(--hero-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .page-subtitle{font-size:16px;color:var(--muted);max-width:700px;margin:0 auto;line-height:1.6}
+
+    /* Form Design */
+    .form-group{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;position:relative;z-index:1;background:rgba(0,0,0,0.3);padding:24px;border-radius:16px;border:1px solid rgba(255,255,255,0.05)}
+    .input-wrapper{display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px}
+    .input-label{font-size:13px;color:var(--muted);font-weight:600}
+    .form-input{background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:#fff;font-family:'Cairo',sans-serif;font-size:14px;transition:all 0.3s;width:100%}
+    .form-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,0.15)}
+    .form-input::placeholder{color:rgba(255,255,255,0.3)}
+
+    .btn-primary{background:var(--accent-grad);color:#fff;border:none;padding:14px 28px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;font-family:'Cairo',sans-serif;transition:.3s;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;align-self:flex-end}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(59,130,246,.4)}
+
+    .status-msg{font-size:13px;font-weight:700;margin-top:16px;text-align:center;min-height:20px}
+
+    /* Central Score Card */
+    .hero-score{background:linear-gradient(135deg,rgba(15,20,25,0.98),rgba(30,41,59,0.95));border:2px solid rgba(59,130,246,0.3);border-radius:24px;padding:48px;display:grid;grid-template-columns:1fr 2fr 1fr;gap:40px;align-items:center;backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,0.4);position:relative;overflow:hidden;margin-bottom:32px;border-right:4px solid var(--blue)}
+    .hero-score::before{content:'';position:absolute;top:0;right:0;width:300px;height:300px;background:radial-gradient(circle,rgba(59,130,246,0.1) 0%,transparent 70%);pointer-events:none}
+    
+    .score-box{text-align:center;position:relative;z-index:1}
+    .score-big{font-size:80px;font-weight:900;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+    .score-label{font-size:16px;color:var(--muted);margin-top:12px;font-weight:700;letter-spacing:1px}
+    
+    .breakdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative;z-index:1}
+    .breakdown-item{padding:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;text-align:center;transition:0.3s}
+    .breakdown-item:hover{background:rgba(59,130,246,0.05);border-color:rgba(59,130,246,0.3);transform:translateY(-4px)}
+    .breakdown-num{font-size:24px;font-weight:900;color:#fff}
+    .breakdown-label{font-size:12px;color:var(--muted);margin-top:4px;font-weight:600}
+
+    /* Standard Cards */
+    .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-bottom:32px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+    
+    .kpi-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:20px;padding:24px;transition:all 0.4s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px)}
+    .kpi-card:hover{border-color:var(--gold);transform:translateY(-6px);box-shadow:0 15px 40px rgba(59,130,246,0.2)}
+    
+    .card-title{font-size:16px;font-weight:800;margin-bottom:20px;color:#fff;display:flex;align-items:center;gap:8px}
+    .stat-num{font-size:42px;font-weight:900;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+    .stat-label{font-size:13px;color:var(--muted);font-weight:600}
+
+    .kw-list{display:flex;flex-wrap:wrap;gap:10px}
+    .kw-badge{display:inline-flex;padding:10px 16px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:12px;font-size:13px;color:var(--cyan);font-weight:700;transition:all 0.3s;align-items:center;gap:6px}
+    .kw-badge:hover{background:rgba(59,130,246,0.2);transform:scale(1.05)}
+
+    .rec-item{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-right:3px solid var(--emerald);border-radius:12px;padding:20px;margin-bottom:12px;transition:all 0.3s}
+    .rec-item:hover{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.1);transform:translateX(-6px)}
+    .rec-item.issue{border-right-color:var(--red)}
+    .rec-title{font-weight:800;color:#fff;margin-bottom:6px;font-size:14px;line-height:1.5}
+    .rec-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+    .chart-container{position:relative;height:320px;width:100%}
+
+    .results-section{display:none}
+    .results-section.show{display:block;animation:fadeInUp 0.6s ease-out forwards}
+
+    .empty-state{text-align:center;padding:100px 20px;background:var(--bg-elevated);border:1px dashed var(--border);border-radius:24px;display:none}
+    .empty-state.show{display:block;animation:pulse 2s infinite alternate}
+    .empty-state-icon{font-size:54px;margin-bottom:16px;color:var(--blue)}
+    .empty-state-text{color:var(--muted);font-size:16px;font-weight:700}
+
+    /* Animations */
+    .reveal{opacity:0;transform:translateY(30px);transition:all .7s cubic-bezier(.16,1,.3,1)}
+    .reveal.show{opacity:1;transform:translateY(0)}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%{box-shadow:inset 0 0 0 rgba(59,130,246,0)}100%{box-shadow:inset 0 0 40px rgba(59,130,246,0.1)}}
+
+    @media(max-width:1100px){
+      .hero-score{grid-template-columns:1fr;gap:24px;text-align:center;padding:32px}
+      .breakdown-grid{grid-template-columns:1fr 1fr}
+      .grid-2{grid-template-columns:1fr}
+      .form-group{flex-direction:column}
+      .btn-primary{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+
+  <nav>
+    <div class="nav-inner">
+        <a href="/portal.html" class="nav-logo">
+            <div class="logo-box" style="width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:transparent">
+                <img src="moharek-logo-v2.svg" alt="Moharek" style="width:100%;height:100%;object-fit:contain">
+            </div>
+            <div>
+                <div style="font-size:15px;font-weight:900;color:#fff">محرك GEO</div>
+                <div style="font-size:10px;color:var(--text-muted);font-weight:500">JOBS · ANALYTICS</div>
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="/portal.html" class="nav-link">لوحة التحكم</a>
+            <a href="/search.html" class="nav-link">الذكاء</a>
+            <a href="/recommendations.html" class="nav-link">التوصيات</a>
+        </div>
+        <div class="nav-user">
+            <div class="user-info">
+                <div class="user-name" id="userNameNav">مستخدم</div>
+                <div class="user-email" id="userEmailNav">user@mohrek.com</div>
+            </div>
+            <div class="user-avatar" id="userAvatarNav">M</div>
+            <button class="logout-btn" onclick="logout()">خروج</button>
+        </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    
+    <!-- HEADER & FORM -->
+    <div class="header-card reveal">
+      <div class="page-header">
+        <div class="label"><i class="fas fa-radar"></i> وحدة التحليل المتقدم</div>
+        <h1 class="page-title">تحليل وتقييم المواقع</h1>
+        <p class="page-subtitle">أدخل رابط موقعك واكتشف مكامن الضعف والقوة عبر تحليل دقيق ومبني على نماذج الذكاء الاصطناعي</p>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper" style="flex:3">
+          <label class="input-label">رابط الموقع (URL)</label>
+          <input type="text" id="urlInput" class="form-input" placeholder="https://example.com" value="https://example.com">
+        </div>
+        <div class="input-wrapper" style="flex:2">
+          <label class="input-label">اسم الشركة (اختياري)</label>
+          <input type="text" id="orgInput" class="form-input" placeholder="مثال: أكاديمية حسوب">
+        </div>
+        <div class="input-wrapper" style="flex:1;min-width:100px">
+          <label class="input-label">عدد الصفحات</label>
+          <input type="number" id="pagesInput" class="form-input" value="3" min="1" max="20">
+        </div>
+        <button onclick="submitJob()" class="btn-primary" id="submitBtn"><i class="fas fa-play"></i> ابدأ التحليل</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <!-- LOADING STATE -->
+    <div class="empty-state" id="loading">
+      <div class="empty-state-icon"><i class="fas fa-circle-notch fa-spin"></i></div>
+      <p class="empty-state-text" id="loadingText">يجري الزحف على الموقع واستخراج البيانات...</p>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-section" id="results">
+      
+      <!-- HERO SCORE -->
+      <div class="hero-score reveal">
+        <div class="score-box">
+          <div class="score-big" id="geoScore">--</div>
+          <div class="score-label">درجة جاهزية GEO الجمالية</div>
+        </div>
+        
+        <div class="breakdown-grid">
+          <div class="breakdown-item">
+            <div class="breakdown-num" id="scoreHeadings">0</div>
+            <div class="breakdown-label">هيكلية العناوين</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-num" id="scoreDensity">0</div>
+            <div class="breakdown-label">كثافة المحتوى</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-num" id="scoreEntities">0</div>
+            <div class="breakdown-label">الكيانات المعرفية</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-num" id="scoreFaq">0</div>
+            <div class="breakdown-label">تغطية الأسئلة</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;background:rgba(0,0,0,0.3);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,0.05)">
+          <div style="font-size:32px;font-weight:900;color:var(--emerald);margin-bottom:4px" id="healthStatus"><i class="fas fa-check-circle"></i> جيد</div>
+          <div style="font-size:13px;color:var(--muted);font-weight:700">تقييم سلامة الموقع</div>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px" class="reveal" style="animation-delay:0.1s">
+        <div class="kpi-card" style="padding:20px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase">الصفحات المحللة</div>
+          <div style="font-size:36px;font-weight:900;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent" id="totalPages">0</div>
+        </div>
+        <div class="kpi-card" style="padding:20px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase">الكلمات المفتاحية</div>
+          <div style="font-size:36px;font-weight:900;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent" id="keywordCount">0</div>
+        </div>
+        <div class="kpi-card" style="padding:20px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase">مشاكل حرجية</div>
+          <div style="font-size:36px;font-weight:900;color:#ef4444" id="issueCount">0</div>
+        </div>
+        <div class="kpi-card" style="padding:20px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase">تحذيرات</div>
+          <div style="font-size:36px;font-weight:900;color:#fbbf24" id="warnCount">0</div>
+        </div>
+        <div class="kpi-card" style="padding:20px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase">إجمالي الكيانات</div>
+          <div style="font-size:36px;font-weight:900;color:#a855f7" id="entityCount">0</div>
+        </div>
+        <div class="kpi-card" style="padding:20px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase">صفحات بـ Schema</div>
+          <div style="font-size:36px;font-weight:900;color:#10b981" id="schemaCount">0</div>
+        </div>
+      </div>
+
+      <!-- ISSUES PANEL -->
+      <div class="kpi-card reveal" style="margin-bottom:28px">
+        <div class="card-title"><i class="fas fa-exclamation-triangle" style="color:var(--red)"></i> المشاكل المكتشفة التفصيلية
+          <span id="issuesBadge" style="margin-right:auto;font-size:12px;padding:4px 10px;border-radius:6px;background:rgba(239,68,68,0.15);color:#ef4444;font-weight:700"></span>
+        </div>
+        <div id="issuesList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px"></div>
+      </div>
+
+      <!-- PAGES DETAIL TABLE -->
+      <div class="kpi-card reveal" style="margin-bottom:28px">
+        <div class="card-title"><i class="fas fa-table" style="color:var(--blue)"></i> تحليل الصفحات التفصيلي
+          <span style="margin-right:auto;font-size:11px;color:var(--muted)">🔴 حرجي &nbsp; 🟡 تحذير &nbsp; 🟢 جيد</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px" id="pagesTable">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.08)">
+                <th style="padding:10px 12px;text-align:right;color:var(--muted);font-weight:700">الصفحة</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">حالة</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">H1</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">H2</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">الكلمات</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">Schema</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">FAQ</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">الكيانات</th>
+                <th style="padding:10px 8px;text-align:center;color:var(--muted);font-weight:700">الروابط</th>
+                <th style="padding:10px 8px;text-align:right;color:var(--muted);font-weight:700">المشاكل</th>
+              </tr>
+            </thead>
+            <tbody id="pagesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- KEYWORDS + ENTITIES -->
+      <div class="grid-2 reveal" style="margin-bottom:28px">
+        <div class="kpi-card">
+          <div class="card-title"><i class="fas fa-tags" style="color:var(--cyan)"></i> الكلمات المفتاحية المكتشفة</div>
+          <div class="kw-list" id="keywordsList" style="max-height:220px;overflow-y:auto"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="card-title"><i class="fas fa-project-diagram" style="color:var(--purple)"></i> توزيع الكيانات المعرفية</div>
+          <div id="entitiesList"></div>
+        </div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="grid-2 reveal" style="margin-bottom:28px">
+        <div class="kpi-card">
+          <div class="card-title"><i class="fas fa-chart-bar" style="color:var(--purple)"></i> توزيع الكلمات المفتاحية</div>
+          <div class="chart-container"><canvas id="keywordChart"></canvas></div>
+        </div>
+        <div class="kpi-card">
+          <div class="card-title"><i class="fas fa-chart-pie" style="color:var(--emerald)"></i> جودة محتوى الصفحات</div>
+          <div class="chart-container"><canvas id="qualityChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- RECOMMENDATIONS -->
+      <div class="kpi-card reveal" style="margin-bottom:28px">
+        <div class="card-title"><i class="fas fa-magic" style="color:var(--emerald)"></i> التوصيات الذكية المكتشفة</div>
+        <div id="recommendationsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px"></div>
+        <button style="width:100%;margin-top:16px;padding:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;border-radius:10px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;font-size:14px" onclick="location.href='/recommendations.html'">عرض كل التوصيات الذكية <i class="fas fa-arrow-left"></i></button>
+      </div>
+
+    </div>
+  </div>
+
+  <section style="padding:40px 0;text-align:center;border-top:1px solid var(--border);margin-top:20px">
+    <p style="color:var(--dim);font-size:13px;font-weight:600">© 2025 محرك — منصة SEO &amp; GEO بالذكاء الاصطناعي</p>
+  </section>
+
+  <script>
+    const token = localStorage.getItem('token');
+    // if (!token) window.location.href = '/login.html';
+
+    // Clear any cached results on page load
+    window.addEventListener('load', () => {
+      document.getElementById('results').classList.remove('show');
+      document.getElementById('loading').classList.remove('show');
+      document.getElementById('urlInput').value = 'https://example.com';
+      document.getElementById('orgInput').value = '';
+      document.getElementById('pagesInput').value = '3';
+      document.getElementById('statusMsg').innerHTML = '';
+    });
+
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:8001/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('userNameNav').textContent = data.username || 'مستخدم';
+          document.getElementById('userEmailNav').textContent = data.email || '';
+          document.getElementById('userAvatarNav').textContent = (data.username || 'M')[0].toUpperCase();
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    let keywordChart, qualityChart;
+
+    async function submitJob() {
+      const url = document.getElementById('urlInput').value.trim();
+      const org = document.getElementById('orgInput').value.trim() || url.replace(/https?:\/\//, '').split('/')[0];
+      const pages = parseInt(document.getElementById('pagesInput').value) || 3;
+      const status = document.getElementById('statusMsg');
+      const btn = document.getElementById('submitBtn');
+
+      if (!url) { status.innerHTML = '<span style="color:var(--red)"><i class="fas fa-times-circle"></i> يرجى إدخال رابط الموقع</span>'; return; }
+      
+      status.innerHTML = '';
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> جارٍ التجهيز...';
+
+      try {
+        const r = await fetch('http://localhost:8001/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ url, org_name: org, org_url: url, max_pages: pages, runs: 1 })
+        });
+        const j = await r.json();
+        
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-play"></i> ابدأ التحليل';
+
+        if (j.ok) {
+          document.getElementById('loading').classList.add('show');
+          document.getElementById('results').classList.remove('show');
+          document.querySelectorAll('.kpi-card, .hero-score').forEach(el => el.classList.remove('show'));
+          pollResults(j.job_id);
+        } else {
+          status.innerHTML = `<span style="color:var(--red);background:rgba(239,68,68,0.1);padding:8px 12px;border-radius:8px"><i class="fas fa-times-circle"></i> خطأ: ${j.error}</span>`;
+        }
+      } catch(e) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-play"></i> ابدأ التحليل';
+        status.innerHTML = `<span style="color:var(--red);background:rgba(239,68,68,0.1);padding:8px 12px;border-radius:8px"><i class="fas fa-wifi"></i> فشل الاتصال: ${e.message}</span>`;
+      }
+    }
+
+    async function pollResults(jobId) {
+      let attempts = 0;
+      const maxAttempts = 300; // 5 minutes
+      const loadingText = document.getElementById('loadingText');
+
+      const poll = async () => {
+        try {
+          const jobRes = await fetch(`/api/jobs/${jobId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+          const jobData = await jobRes.json();
+          
+          if (!jobData.ok) {
+            attempts++;
+            if (attempts < maxAttempts) {
+              setTimeout(poll, 1000);
+            } else {
+              document.getElementById('loading').classList.remove('show');
+              document.getElementById('statusMsg').innerHTML = '<span style="color:var(--red)"><i class="fas fa-times-circle"></i> خطأ: لم يتم العثور على المهمة</span>';
+            }
+            return;
+          }
+
+          const job = jobData.job || {};
+          const status = job.status || 'pending';
+          
+          if(status === 'pending' || status === 'running') {
+              if(attempts % 4 === 0) loadingText.textContent = 'يُجري الذكاء الاصطناعي تدقيقاً بالموقع...';
+              else if (attempts % 4 === 1) loadingText.textContent = 'يتفحص الكيانات المعرفية وقوة المحتوى...';
+              else if (attempts % 4 === 2) loadingText.textContent = 'يقوم بتقييم هيكلية الصفحات...';
+              else loadingText.textContent = 'يقيس مدى الجاهزية لمحركات الذكاء الاصطناعي...';
+          }
+
+          if (status === 'completed') {
+            try {
+              const resRes = await fetch(`/api/jobs/${jobId}/results`, { headers: { 'Authorization': `Bearer ${token}` } });
+              const resData = await resRes.json();
+
+              if (!resData.ok) {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('statusMsg').innerHTML = '<span style="color:var(--red)"><i class="fas fa-times-circle"></i> خطأ: فشل تحميل النتائج</span>';
+                return;
+              }
+
+              // Fast fetch for quick recommendations snippet
+              const recRes = await fetch('http://localhost:8001/api/recommendations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ job_id: jobId, api_keys: {} })
+              });
+              const recData = await recRes.json();
+
+              if (!recData.ok) recData.recommendations = [];
+
+              let keywordsData = { ok: true, keywords: [] };
+              try {
+                const kRes = await fetch(`/api/jobs/${jobId}/keywords`, { headers: { 'Authorization': `Bearer ${token}` } });
+                keywordsData = await kRes.json();
+              } catch(e) {}
+
+              renderDashboard(job, resData, recData, keywordsData);
+              document.getElementById('loading').classList.remove('show');
+              document.getElementById('results').classList.add('show');
+              revealOnScroll(); // Trigger animations for the newly visible cards
+              return;
+            } catch(e) {
+              document.getElementById('loading').classList.remove('show');
+              document.getElementById('statusMsg').innerHTML = `<span style="color:var(--red)"><i class="fas fa-times-circle"></i> خطأ برمجي: ${e.message}</span>`;
+            }
+          } else if (status === 'failed') {
+            document.getElementById('loading').classList.remove('show');
+            const error = job.error || 'فشل التحليل';
+            document.getElementById('statusMsg').innerHTML = `<span style="color:var(--red)"><i class="fas fa-times-circle"></i> خطأ: ${error}</span>`;
+            return;
+          }
+
+          attempts++;
+          if (attempts < maxAttempts) {
+            setTimeout(poll, 1500);
+          } else {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('statusMsg').innerHTML = '<span style="color:var(--orange)"><i class="fas fa-exclamation-circle"></i> انتهت مهلة الانتظار</span>';
+          }
+        } catch(e) {
+          attempts++;
+          if (attempts < maxAttempts) {
+            setTimeout(poll, 1500);
+          } else {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('statusMsg').innerHTML = `<span style="color:var(--red)"><i class="fas fa-times-circle"></i> خطأ استعلام: ${e.message}</span>`;
+          }
+        }
+      };
+
+      poll();
+    }
+
+    function renderDashboard(job, resData, recData, keywordsData) {
+      try {
+        // Safe data extraction with fallbacks
+        const audit = (resData && resData.audit) || {};
+        const analysis = (resData && resData.analysis) || {};
+        const geoScore = (analysis && analysis.geo_score) || {};
+        const breakdown = (geoScore && geoScore.breakdown) || {};
+        const pages = (audit && audit.pages) || [];
+        const entities = (analysis && analysis.entities) || {};
+        const recs = (recData && recData.recommendations) || {};
+        const keywordsList = (keywordsData && keywordsData.ok && keywordsData.keywords) ? keywordsData.keywords : [];
+
+        // Update GEO Score
+        const score = Math.round((geoScore && geoScore.score) || 0);
+        const geoScoreEl = document.getElementById('geoScore');
+        if (geoScoreEl) geoScoreEl.textContent = score;
+        
+        const scoreHeadingsEl = document.getElementById('scoreHeadings');
+        if (scoreHeadingsEl) scoreHeadingsEl.textContent = (breakdown && breakdown.headings) || 0;
+        
+        const scoreDensityEl = document.getElementById('scoreDensity');
+        if (scoreDensityEl) scoreDensityEl.textContent = (breakdown && breakdown.density) || 0;
+        
+        const scoreEntitiesEl = document.getElementById('scoreEntities');
+        if (scoreEntitiesEl) scoreEntitiesEl.textContent = (breakdown && breakdown.entities) || 0;
+        
+        const scoreFaqEl = document.getElementById('scoreFaq');
+        if (scoreFaqEl) scoreFaqEl.textContent = (breakdown && breakdown.faq) || 0;
+        
+        // Update health status
+        let healthStatus = '<i class="fas fa-check-circle"></i> ممتاز';
+        let healthColor = 'var(--emerald)';
+        if (score < 70) {
+          healthStatus = score >= 50 ? '<i class="fas fa-shield-alt"></i> جيد' : '<i class="fas fa-exclamation-triangle"></i> ضعيف';
+          healthColor = score >= 50 ? 'var(--gold)' : 'var(--red)';
+        }
+        const hsObj = document.getElementById('healthStatus');
+        if (hsObj) {
+          hsObj.innerHTML = healthStatus;
+          hsObj.style.color = healthColor;
+        }
+
+        // Update total pages
+        const totalPagesEl = document.getElementById('totalPages');
+        if (totalPagesEl) totalPagesEl.textContent = pages.length || 0;
+
+        // Build keyword map
+        const keywordMap = {};
+        if (Array.isArray(keywordsList)) {
+          keywordsList.forEach(kw => {
+            const key = (kw && (kw.kw || kw)) || '';
+            if (key) keywordMap[key] = (kw && kw.count) || 1;
+          });
+        }
+
+        // Count issues
+        let issueCount = 0, warnCount = 0;
+        if (Array.isArray(pages)) {
+          pages.forEach(p => {
+            if (!p) return;
+            if (!p.title || (Array.isArray(p.title) && p.title.length === 0)) issueCount++;
+            if (!p.headings || (Array.isArray(p.headings) && p.headings.length === 0)) issueCount++;
+            if (!p.paragraphs || (Array.isArray(p.paragraphs) && p.paragraphs.length === 0)) issueCount++;
+            if (!p.links || (Array.isArray(p.links) && p.links.length === 0)) warnCount++;
+          });
+        }
+
+        // Count entities
+        let entityCount = 0;
+        if (entities && typeof entities === 'object') {
+          Object.values(entities).forEach(arr => {
+            if (Array.isArray(arr)) entityCount += arr.length;
+          });
+        }
+
+        // Count schema
+        let schemaCount = 0;
+        if (Array.isArray(pages)) {
+          pages.forEach(p => {
+            if (p && p.schema && typeof p.schema === 'object' && Object.keys(p.schema).length > 0) schemaCount++;
+          });
+        }
+
+        // Get top keywords
+        const topKeywords = Object.entries(keywordMap)
+          .sort((a, b) => (b[1] || 0) - (a[1] || 0))
+          .slice(0, 15)
+          .map(([k]) => k);
+        
+        // Update KPI cards
+        const keywordCountEl = document.getElementById('keywordCount');
+        if (keywordCountEl) keywordCountEl.textContent = topKeywords.length || 0;
+        
+        const issueCountEl = document.getElementById('issueCount');
+        if (issueCountEl) issueCountEl.textContent = issueCount || 0;
+        
+        const warnCountEl = document.getElementById('warnCount');
+        if (warnCountEl) warnCountEl.textContent = warnCount || 0;
+        
+        const entityCountEl = document.getElementById('entityCount');
+        if (entityCountEl) entityCountEl.textContent = entityCount || 0;
+        
+        const schemaCountEl = document.getElementById('schemaCount');
+        if (schemaCountEl) schemaCountEl.textContent = schemaCount || 0;
+
+        // Update issues badge
+        const issuesBadgeEl = document.getElementById('issuesBadge');
+        if (issuesBadgeEl) issuesBadgeEl.textContent = `${issueCount || 0} مشكلة`;
+
+        // Update keywords list
+        const keywordsListEl = document.getElementById('keywordsList');
+        if (keywordsListEl) {
+          keywordsListEl.innerHTML = topKeywords.length > 0 
+            ? topKeywords.map(k => `<span class="kw-badge"><i class="fas fa-tag"></i> ${k}</span>`).join('')
+            : '<span style="color:var(--muted)">يتطلب تحليل صفحات أكثر لاستخراج الكلمات</span>';
+        }
+
+        // Render entities list
+        const entitiesListEl = document.getElementById('entitiesList');
+        if (entitiesListEl) {
+          const entitiesHtml = Object.entries(entities || {}).map(([type, items]) => {
+            if (!Array.isArray(items) || items.length === 0) return '';
+            return `<div style="margin-bottom:16px">
+              <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-transform:uppercase">${type}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                ${items.slice(0, 8).map(e => `<span style="padding:6px 12px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);border-radius:8px;font-size:12px;color:#a855f7">${e}</span>`).join('')}
+              </div>
+            </div>`;
+          }).join('');
+          entitiesListEl.innerHTML = entitiesHtml || '<span style="color:var(--muted)">لم يتم اكتشاف كيانات معرفية</span>';
+        }
+
+        // Render pages table
+        const pagesTableBodyEl = document.getElementById('pagesTableBody');
+        if (pagesTableBodyEl) {
+          pagesTableBodyEl.innerHTML = (Array.isArray(pages) ? pages : []).map(p => {
+            if (!p) return '';
+            const status = !p.title || (Array.isArray(p.title) && p.title.length === 0) ? '🔴' : ((p.word_count || 0) < 300 ? '🟡' : '🟢');
+            const issues = [];
+            if (!p.title || (Array.isArray(p.title) && p.title.length === 0)) issues.push('عنوان مفقود');
+            if (!p.headings || (Array.isArray(p.headings) && p.headings.length === 0)) issues.push('عناوين مفقودة');
+            if (!p.paragraphs || (Array.isArray(p.paragraphs) && p.paragraphs.length === 0)) issues.push('محتوى قصير');
+            return `<tr style="border-bottom:1px solid rgba(255,255,255,0.05)">
+              <td style="padding:10px 12px;text-align:right;color:var(--cyan);font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.url || '/'}</td>
+              <td style="padding:10px 8px;text-align:center">${status}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${p.h1_count || 0}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${p.h2_count || 0}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${p.word_count || 0}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${(p.schema && typeof p.schema === 'object' && Object.keys(p.schema).length > 0) ? '✓' : '✗'}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${p.faq_count || 0}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${(Array.isArray(p.entities) && p.entities.length) || 0}</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--muted)">${(Array.isArray(p.links) && p.links.length) || 0}</td>
+              <td style="padding:10px 8px;text-align:right;color:var(--red);font-size:12px">${issues.join(', ') || 'جيد'}</td>
+            </tr>`;
+          }).join('');
+        }
+
+        // Render charts
+        renderCharts(topKeywords, keywordMap, pages);
+
+        // Update recommendations
+        let actions = [];
+        if (Array.isArray(recs)) {
+          actions = recs;
+        } else if (recs && typeof recs === 'object') {
+          if (recs.actions && Array.isArray(recs.actions)) {
+            actions = recs.actions;
+          } else {
+            actions = Object.values(recs).filter(v => typeof v === 'string' || (v && typeof v === 'object' && (v.text || v.title)));
+          }
+        }
+        
+        const recommendationsListEl = document.getElementById('recommendationsList');
+        if (recommendationsListEl) {
+          recommendationsListEl.innerHTML = actions.slice(0, 4).map((a) => {
+            const text = (a && typeof a === 'object') ? (a.text || a.title || a.description || '') : String(a || '');
+            const desc = (a && typeof a === 'object') ? (a.description || a.details || '') : '';
+            return `<div class="rec-item"><div class="rec-title">${text}</div>${desc ? `<div class="rec-desc">${desc}</div>` : ''}</div>`;
+          }).join('') || '<div style="color:var(--muted);text-align:center;padding:20px;border:1px dashed var(--border);border-radius:12px">استعرض صفحة التوصيات للحصول عليها</div>';
+        }
+
+        // Build issues set
+        const issuesSet = new Set();
+        if (Array.isArray(pages)) {
+          pages.forEach(p => {
+            if (!p) return;
+            if (!p.title || (Array.isArray(p.title) && p.title.length === 0)) issuesSet.add('عنوان الصفحة مفقود أو فارغ');
+            if (!p.headings || (Array.isArray(p.headings) && p.headings.length === 0)) issuesSet.add('عناوين H1/H2 مفقودة');
+            if (!p.paragraphs || (Array.isArray(p.paragraphs) && p.paragraphs.length === 0)) issuesSet.add('محتوى نصي قصير جداً');
+            if (!p.links || (Array.isArray(p.links) && p.links.length === 0)) issuesSet.add('روابط داخلية ضعيفة');
+          });
+        }
+        
+        const issuesListArray = Array.from(issuesSet).slice(0, 4);
+        const issuesListEl = document.getElementById('issuesList');
+        if (issuesListEl) {
+          issuesListEl.innerHTML = issuesListArray.length > 0
+            ? issuesListArray.map(issue => 
+                `<div class="rec-item issue"><div class="rec-title">${issue}</div><div class="rec-desc">يعيق تصنيفك في محركات الذكاء الاصطناعي</div></div>`
+              ).join('')
+            : '<div style="color:var(--emerald);text-align:center;padding:20px;background:rgba(16,185,129,0.1);border-radius:12px"><i class="fas fa-check-circle"></i> جميع الصفحات مهيكلة بشكل جيد مبدئياً</div>';
+        }
+      } catch (e) {
+        console.error('renderDashboard error:', e);
+        document.getElementById('statusMsg').innerHTML = `<span style="color:var(--red)"><i class="fas fa-times-circle"></i> خطأ في عرض النتائج: ${e.message}</span>`;
+      }
+    }
+
+    function renderCharts(keywords, keywordMap, pages) {
+      Chart.defaults.color = "rgba(255,255,255,0.6)";
+      Chart.defaults.font.family = "'Cairo', sans-serif";
+
+      if (keywordChart) keywordChart.destroy();
+      const ctx1 = document.getElementById('keywordChart').getContext('2d');
+      const chartKeywords = keywords.slice(0, 6);
+      const chartData = chartKeywords.map(k => keywordMap[k] || 0);
+      
+      keywordChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: chartKeywords.map(k => k.length > 15 ? k.substring(0,15)+'..' : k),
+          datasets: [{
+            label: 'مدى تركيز الكلمة',
+            data: chartData,
+            backgroundColor: 'rgba(168,85,247,0.5)',
+            borderColor: '#a855f7',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false, 
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' } }, y: { grid: { display: false } } }
+        }
+      });
+
+      const qualityData = pages.map(p => ({
+        score: Math.round(((p.word_count || 0) / 500) * 100 + ((p.h1_count || 0) > 0 ? 20 : 0) + ((p.meta_description ? p.meta_description.length / 160 : 0) * 20))
+      }));
+      qualityData.forEach(q => q.score = Math.min(100, Math.max(0, q.score)));
+
+      if (qualityChart) qualityChart.destroy();
+      const ctx2 = document.getElementById('qualityChart').getContext('2d');
+      qualityChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['محسنة جداً (70+)', 'تحتاج عمل (50-70)', 'ضعيفة (-50)'],
+          datasets: [{
+            data: [
+              qualityData.filter(q => q.score >= 70).length,
+              qualityData.filter(q => q.score >= 50 && q.score < 70).length,
+              qualityData.filter(q => q.score < 50).length
+            ],
+            backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(251,191,36,0.8)', 'rgba(239,68,68,0.8)'],
+            borderColor: 'rgba(15,20,25,1)',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          cutout: '75%',
+          plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } } }
+        }
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/';
+    }
+
+    function revealOnScroll() {
+      const reveals = document.querySelectorAll('.reveal');
+      reveals.forEach(el => {
+        const windowHeight = window.innerHeight;
+        const elementTop = el.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 50) {
+          el.classList.add('show');
+        }
+      });
+    }
+
+    async function loadLastJob() {
+      // Removed - we don't want to auto-load on page open
+    }
+
+    window.addEventListener('scroll', revealOnScroll);
+    window.addEventListener('load', () => {
+      revealOnScroll();
+      loadUserInfo();
+    });
+  </script>
+</body>
+</html>

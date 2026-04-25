@@ -1,0 +1,37 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="110" height="110">
+  <defs>
+    <clipPath id="gearClip">
+      <path d="M100 12 L112 20 L124 10 L132 24 L148 22 L150 38 L166 44 L160 60 L174 70 L164 84 L176 96 L164 108 L172 122 L156 130 L156 148 L140 150 L132 166 L116 160 L100 170 L84 160 L68 166 L60 150 L44 148 L44 130 L28 122 L36 108 L24 96 L36 84 L26 70 L40 60 L34 44 L50 38 L52 22 L68 24 L76 10 L88 20 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- BASE GEAR SHAPE — green -->
+  <path d="M100 12 L112 20 L124 10 L132 24 L148 22 L150 38 L166 44 L160 60 L174 70 L164 84 L176 96 L164 108 L172 122 L156 130 L156 148 L140 150 L132 166 L116 160 L100 170 L84 160 L68 166 L60 150 L44 148 L44 130 L28 122 L36 108 L24 96 L36 84 L26 70 L40 60 L34 44 L50 38 L52 22 L68 24 L76 10 L88 20 Z" fill="#5DB85C"/>
+
+  <!-- RED SEGMENT — top-left quadrant -->
+  <path d="M100 100 L0 0 L0 100 Z" fill="#E05040" clip-path="url(#gearClip)"/>
+  <path d="M100 100 L0 0 L100 0 Z" fill="#E05040" clip-path="url(#gearClip)"/>
+
+  <!-- YELLOW SEGMENT — top-right quadrant -->
+  <path d="M100 100 L100 0 L200 0 Z" fill="#F0C030" clip-path="url(#gearClip)"/>
+  <path d="M100 100 L200 0 L200 100 Z" fill="#F0C030" clip-path="url(#gearClip)"/>
+
+  <!-- White center circle (large) -->
+  <circle cx="100" cy="100" r="58" fill="white"/>
+
+  <!-- Green ring 1 -->
+  <circle cx="100" cy="100" r="54" fill="none" stroke="#5DB85C" stroke-width="2.5"/>
+
+  <!-- Green filled inner circle -->
+  <circle cx="100" cy="100" r="40" fill="#5DB85C"/>
+
+  <!-- White ring 2 -->
+  <circle cx="100" cy="100" r="36" fill="none" stroke="white" stroke-width="3"/>
+
+  <!-- Inner white hole -->
+  <circle cx="100" cy="100" r="30" fill="white"/>
+
+  <!-- BLUE GROWTH ARROW -->
+  <polyline points="62,128 80,108 95,118 138,68" fill="none" stroke="#7EB5E0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="138,68 122,62 130,80" fill="#7EB5E0"/>
+</svg>

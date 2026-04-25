@@ -1,0 +1,67 @@
+# Core Web Framework
+fastapi>=0.95
+uvicorn[standard]>=0.22
+pydantic>=2.0
+pydantic-settings>=2.2.1
+
+# HTTP & Web Scraping
+requests>=2.28
+beautifulsoup4>=4.11
+lxml>=4.9
+html5lib>=1.1
+
+# NLP & Text Processing
+spacy>=3.5
+blis>=0.7.0
+spacy-lookups-data>=1.0.0
+en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+
+# Environment & Configuration
+python-dotenv>=1.0
+
+# AI/LLM APIs
+openai>=1.0
+groq>=0.1
+tavily-python>=0.3.0
+
+# Database & ORM
+SQLAlchemy>=2.0.0
+alembic>=1.13.0
+psycopg2-binary>=2.9.9
+
+# Task Queue & Caching
+celery>=5.3.0
+redis>=5.0.0
+
+# Payments
+stripe>=5.0.0
+
+# Scheduling
+schedule>=1.2.0
+
+# Monitoring & Observability
+flower>=2.0.0
+prometheus-fastapi-instrumentator>=6.1.0
+structlog>=24.1.0
+slowapi>=0.1.9
+psutil>=5.9.0
+
+# Error Handling & Logging
+python-json-logger>=2.0.0
+sentry-sdk>=1.40.0
+
+# PDF Generation
+weasyprint>=60.0
+pdfkit>=1.0.0
+
+# 2FA & Security
+pyotp>=2.9.0
+qrcode>=7.4.2
+Pillow>=10.0.0
+
+# Notifications
+twilio>=8.10.0
+
+# Gradio Interface (pinned for compatibility)
+gradio==5.9.1
+huggingface-hub>=0.26.0
