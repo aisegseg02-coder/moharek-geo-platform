@@ -310,7 +310,7 @@
 
     async function loadUserInfo() {
       try {
-        const res = await fetch('http://localhost:8001/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        const res = await fetch('/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
         if (res.ok) {
           const data = await res.json();
           document.getElementById('userNameNav').textContent = data.username || 'مستخدم';
@@ -331,7 +331,7 @@
       
       try {
         const api_keys = { groq: localStorage.getItem('geo_groq_key'), openai: localStorage.getItem('geo_openai_key'), serpapi: localStorage.getItem('geo_serpapi_key') };
-        const r = await fetch('http://localhost:8001/api/search/intelligence', {
+        const r = await fetch('/api/search/intelligence', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ url, max_pages: pages, api_keys })

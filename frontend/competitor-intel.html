@@ -276,7 +276,7 @@
       status.innerHTML = '<span class="shine-text">⏳ جارٍ البحث عن المنافسين وقياس الأداء...</span>';
       try {
         const keys = JSON.parse(localStorage.getItem('geo_keys') || '{}');
-        const resp = await fetch('http://localhost:8001/api/competitor/intelligence', {
+        const resp = await fetch('/api/competitor/intelligence', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

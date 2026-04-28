@@ -334,7 +334,7 @@
 
       try{
         const industry = document.getElementById('industryInput').value || undefined;
-        const resp = await fetch('http://localhost:8001/api/geo/regional',{
+        const resp = await fetch('/api/geo/regional',{
           method:'POST',
           headers:{'Content-Type':'application/json'},
           body: JSON.stringify({brand, industry})

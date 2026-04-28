@@ -8,7 +8,7 @@
  */
 
 // ═══ CONFIG ═══
-const API_BASE = 'http://localhost:8001/api'; // Point to backend on port 8001
+const API_BASE = '/api';
 const API_ENDPOINTS = {
   // Analysis & Crawling
   jobs: `${API_BASE}/jobs`,

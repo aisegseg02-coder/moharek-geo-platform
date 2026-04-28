@@ -276,7 +276,7 @@
 
     async function loadUserInfo() {
       try {
-        const res = await fetch('http://localhost:8001/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        const res = await fetch('/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
         if (res.ok) {
           const data = await res.json();
           document.getElementById('userNameNav').textContent = data.username || 'مستخدم';
@@ -290,7 +290,7 @@
       const container = document.getElementById('recContainer');
       container.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-circle-notch fa-spin" style="color:var(--blue)"></i></div><p class="empty-state-text">جارٍ مراجعة مصادر البيانات وتحليل التوصيات...</p></div>';
       try {
-        const jobsRes = await fetch('http://localhost:8001/api/jobs', { headers: { 'Authorization': `Bearer ${token}` } });
+        const jobsRes = await fetch('/api/jobs', { headers: { 'Authorization': `Bearer ${token}` } });
         const jobsData = await jobsRes.json();
         const jobs = jobsData.jobs || [];
         const params = new URLSearchParams(location.search);
@@ -302,7 +302,7 @@
         const body = { api_keys: { groq: localStorage.getItem('geo_groq_key'), openai: localStorage.getItem('geo_openai_key') } };
         if (latestCompleted) body.job_id = latestCompleted.id;
 
-        const res = await fetch('http://localhost:8001/api/recommendations', {
+        const res = await fetch('/api/recommendations', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify(body)

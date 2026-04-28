@@ -4097,23 +4097,100 @@
       const url = document.getElementById('siteAnalytics').dataset.url || '';
       if (jobId) downloadFullReport(jobId, url);
     }
+    
+    // Helper function to fetch Tavily data for PDF
+    async function fetchTavilyDataForPDF(domain) {
+      try {
+        const brand = domain.split('.')[0];
+        const queries = [
+          `"${domain}" OR site:${domain}`,
+          `"${domain}" review mention`,
+          `"${domain}" competitors`,
+          `${domain} company overview`
+        ];
+        
+        const results = [];
+        
+        for (const query of queries) {
+          try {
+            const response = await fetch(`${API}/tavily/search`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                query: query,
+                search_depth: 'basic',
+                max_results: 3
+              })
+            });
+            
+            const data = await response.json();
+            if (data.ok && data.result && data.result.results) {
+              results.push(...data.result.results.slice(0, 2));
+            }
+          } catch (e) {
+            console.log('Tavily query failed:', e);
+          }
+        }
+        
+        return results.slice(0, 8); // Limit to 8 results for PDF
+      } catch (e) {
+        console.error('Failed to fetch Tavily data:', e);
+        return [];
+      }
+    }
+    
     async function downloadFullReport(jobId, url) {
       const btn = event.target;
       const originalHTML = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء التقرير...';
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء التقرير الشامل...';
       btn.disabled = true;
+      
+      console.log('[PDF] Starting comprehensive report generation for job:', jobId);
       
       try {
         // Fetch all data
-        const [resR, kwR, actR] = await Promise.all([
+        // Fetch ALL data from system
+        const [resR, kwR, actR, serpR, compR] = await Promise.allSettled([
           fetch(`${API}/jobs/${jobId}/results`, { headers: { Authorization: `Bearer ${token}` } }),
           fetch(`${API}/jobs/${jobId}/keywords?analytics=true`, { headers: { Authorization: `Bearer ${token}` } }),
-          fetch(`${API}/jobs/${jobId}/actions`, { headers: { Authorization: `Bearer ${token}` } })
+          fetch(`${API}/jobs/${jobId}/actions`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${API}/serp/analyze`, { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ url, keywords: [] })
+          }),
+          fetch(`${API}/competitor/intelligence`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ url, count: 10 })
+          })
         ]);
         
-        const data = await resR.json();
-        const kwData = await kwR.json();
-        const actData = await actR.json();
+        // Extract additional data
+        let serpData = {}, compData = {};
+        if (serpR.status === 'fulfilled' && serpR.value?.ok) {
+          const sr = await serpR.value.json();
+          serpData = sr.result || sr;
+        }
+        if (compR.status === 'fulfilled' && compR.value?.ok) {
+          const cr = await compR.value.json();
+          compData = cr.result || cr;
+        }
+        
+        const data = resR.status === 'fulfilled' ? await resR.value.json() : {};
+        const kwData = kwR.status === 'fulfilled' ? await kwR.value.json() : {};
+        const actData = actR.status === 'fulfilled' ? await actR.value.json() : {};
+        
+        console.log('[PDF] Data fetched:', { 
+          pages: data.audit?.pages?.length, 
+          keywords: kwData.analytics?.classification?.primary?.keywords?.length,
+          actions: actData.actions?.length,
+          serp: serpData.rankings?.length,
+          competitors: compData.competitors?.length
+        });
         
         const analysis = data.analysis?.analysis || data.analysis || {};
         const audit = data.audit || {};
@@ -4249,7 +4326,7 @@
           <!-- Action Plan -->
           <div style="margin-bottom:25px;page-break-inside:avoid">
             <h3 style="font-size:16px;font-weight:800;color:#0F4246;margin:0 0 12px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0">خطة العمل الموصى بها</h3>
-            ${actions.slice(0, 10).map((a, i) => {
+file:///home/ali/Downloads/moharek-report-mohrek.com-2026-04-27%20(7).pdf            ${actions.slice(0, 12).map((a, i) => {
               const pri = (a.priority || '').toLowerCase();
               const pc = pri === 'high' ? '#ef4444' : pri === 'medium' ? '#fbbf24' : '#10b981';
               const pl = pri === 'high' ? 'عالية' : pri === 'medium' ? 'متوسطة' : 'منخفضة';
@@ -4264,6 +4341,131 @@
             }).join('')}
           </div>
           
+          <!-- AI Visibility Analysis -->
+          <div style="margin-bottom:25px;page-break-inside:avoid">
+            <h3 style="font-size:16px;font-weight:800;color:#0F4246;margin:0 0 12px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0">تحليل رؤية الذكاء الاصطناعي (GEO)</h3>
+            ${(() => {
+              const aiVis = audit.ai_visibility || {};
+              const aiMentions = aiVis.mentions || 0;
+              const aiTotal = aiVis.total_queries || 1;
+              const aiPct = Math.round((aiMentions / aiTotal) * 100);
+              const aiColor = aiPct > 50 ? '#10b981' : aiPct > 20 ? '#fbbf24' : '#ef4444';
+              const aiResults = aiVis.results || [];
+              return `
+                <div style="background:${aiColor}11;border:2px solid ${aiColor};border-radius:10px;padding:15px;margin-bottom:15px">
+                  <div style="display:flex;align-items:center;gap:15px;margin-bottom:10px">
+                    <div style="font-size:36px;font-weight:900;color:${aiColor}">${aiPct}%</div>
+                    <div>
+                      <div style="font-size:14px;font-weight:700;color:#0F4246">نسبة الظهور في محركات AI</div>
+                      <div style="font-size:12px;color:#64748b">${aiMentions} ذكر من ${aiTotal} استعلام</div>
+                    </div>
+                  </div>
+                </div>
+                ${aiResults.length > 0 ? `
+                  <div style="font-size:13px;font-weight:700;color:#0F4246;margin-bottom:10px">نتائج الاستعلامات:</div>
+                  ${aiResults.map(r => `
+                    <div style="padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+                      <span style="font-size:12px;color:#64748b">${r.query || 'استعلام AI'}</span>
+                      <span style="font-size:11px;font-weight:700;color:${r.mentioned ? '#10b981' : '#ef4444'}">${r.mentioned ? '✓ مذكور' : '✗ غير مذكور'}</span>
+                    </div>
+                  `).join('')}
+                ` : '<div style="font-size:12px;color:#64748b;padding:10px;background:#f8fafc;border-radius:8px">لا توجد بيانات رؤية AI متاحة</div>'}
+              `;
+            })()}
+          </div>
+          
+          <!-- Competitors Analysis -->
+          ${(() => {
+            const competitors = compData.competitors || compData.top_competitors || [];
+            if (competitors.length === 0) return '';
+            return `
+              <div style="margin-bottom:25px;page-break-inside:avoid">
+                <h3 style="font-size:16px;font-weight:800;color:#0F4246;margin:0 0 12px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0">تحليل المنافسين</h3>
+                <p style="font-size:12px;color:#64748b;margin-bottom:14px">تم اكتشاف ${competitors.length} منافس رئيسي في ${industry || 'القطاع'}</p>
+                ${competitors.slice(0, 8).map((c, i) => {
+                  const overlap = Math.round(parseFloat(c.overlap_score || c.similarity || c.score || 0) || 0);
+                  const name = c.name || c.domain || 'منافس';
+                  const cDomain = c.domain || c.url || '';
+                  return `
+                    <div style="padding:12px;background:#f8fafc;border-radius:8px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
+                      <div style="width:32px;height:32px;border-radius:8px;background:#c8f04e;color:#0F4246;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px">${i + 1}</div>
+                      <div style="flex:1">
+                        <div style="font-size:13px;font-weight:700;color:#0F4246">${name}</div>
+                        <div style="font-size:11px;color:#64748b">${cDomain}</div>
+                      </div>
+                      <div style="text-align:left">
+                        <div style="font-size:11px;color:#64748b;margin-bottom:4px">تشابه ${overlap}%</div>
+                        <div style="height:6px;width:80px;background:#e2e8f0;border-radius:10px;overflow:hidden">
+                          <div style="height:100%;width:${overlap}%;background:#c8f04e;border-radius:10px"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          })()}
+          
+          <!-- SERP Rankings -->
+          ${(() => {
+            const rankings = serpData.rankings || [];
+            if (rankings.length === 0) return '';
+            return `
+              <div style="margin-bottom:25px;page-break-inside:avoid">
+                <h3 style="font-size:16px;font-weight:800;color:#0F4246;margin:0 0 12px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0">ترتيب Google — SERP Analysis</h3>
+                <p style="font-size:12px;color:#64748b;margin-bottom:14px">تحليل ترتيب الموقع في نتائج البحث الفعلية</p>
+                ${rankings.slice(0, 10).map(r => {
+                  const pos = r.position || r.rank || 0;
+                  const kw = r.keyword || r.query || '';
+                  const posColor = pos <= 3 ? '#10b981' : pos <= 10 ? '#fbbf24' : '#ef4444';
+                  return `
+                    <div style="padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+                      <span style="font-size:12px;color:#0F4246;font-weight:600">${kw}</span>
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <span style="font-size:11px;color:#64748b">المركز</span>
+                        <span style="font-size:14px;font-weight:900;color:${posColor};background:${posColor}22;padding:4px 10px;border-radius:6px">${pos}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          })()}
+          
+          <!-- Technical SEO Details -->
+          <div style="margin-bottom:25px;page-break-inside:avoid">
+            <h3 style="font-size:16px;font-weight:800;color:#0F4246;margin:0 0 12px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0">تفاصيل SEO التقني</h3>
+            ${(() => {
+              const hasSchema = pages.some(p => (p.schema || '').length > 50);
+              const hasFAQ = pages.some(p => (p.schema || '').includes('FAQPage'));
+              const hasOrg = pages.some(p => (p.schema || '').includes('Organization'));
+              const avgWords = audits.length ? Math.round(audits.reduce((s, a) => s + (a.density?.avg_words || 0), 0) / audits.length) : 0;
+              const h1Count = audits.filter(a => a.headings_ok).length;
+              const metaCount = pages.filter(p => p.meta_description).length;
+              
+              return `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                  <div style="padding:12px;background:#f8fafc;border-radius:8px">
+                    <div style="font-size:12px;font-weight:700;color:#0F4246;margin-bottom:8px">Schema Markup</div>
+                    <div style="font-size:11px;color:#64748b;line-height:1.8">
+                      <div style="margin-bottom:4px"><span style="color:${hasSchema ? '#10b981' : '#ef4444'}">${hasSchema ? '✓' : '✗'}</span> JSON-LD Schema</div>
+                      <div style="margin-bottom:4px"><span style="color:${hasFAQ ? '#10b981' : '#ef4444'}">${hasFAQ ? '✓' : '✗'}</span> FAQ Schema</div>
+                      <div><span style="color:${hasOrg ? '#10b981' : '#ef4444'}">${hasOrg ? '✓' : '✗'}</span> Organization Schema</div>
+                    </div>
+                  </div>
+                  <div style="padding:12px;background:#f8fafc;border-radius:8px">
+                    <div style="font-size:12px;font-weight:700;color:#0F4246;margin-bottom:8px">جودة المحتوى</div>
+                    <div style="font-size:11px;color:#64748b;line-height:1.8">
+                      <div style="margin-bottom:4px">متوسط الكلمات: <strong style="color:#0F4246">${avgWords}</strong> كلمة/فقرة</div>
+                      <div style="margin-bottom:4px">صفحات بـ H1: <strong style="color:#0F4246">${h1Count}/${pages.length}</strong></div>
+                      <div>Meta Descriptions: <strong style="color:#0F4246">${metaCount}/${pages.length}</strong></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })()}
+          </div>
+          
           <!-- Footer -->
           <div style="margin-top:40px;padding-top:20px;border-top:2px solid #e2e8f0;text-align:center">
             <div style="background:linear-gradient(135deg,#0F4246,#0a1516);padding:15px;border-radius:10px;margin-bottom:10px">
@@ -4274,6 +4476,33 @@
           </div>
         `;
         
+        // Fetch Tavily data and add to PDF
+        try {
+          const tavilyData = await fetchTavilyDataForPDF(domain);
+          if (tavilyData && tavilyData.length > 0) {
+            const tavilySection = document.createElement('div');
+            tavilySection.style.cssText = 'margin-bottom:25px;page-break-inside:avoid';
+            tavilySection.innerHTML = `
+              <h3 style="font-size:16px;font-weight:800;color:#0F4246;margin:0 0 12px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0">رؤية الويب الحية — Tavily Research</h3>
+              <p style="font-size:12px;color:#64748b;margin-bottom:14px">تحليل عميق بالذكاء الاصطناعي للموقع: <strong style="color:#0F4246">${domain}</strong></p>
+              ${tavilyData.map(item => {
+                const titleAr = item.title || '';
+                const contentAr = item.content || '';
+                const scoreVal = item.score ? Math.round(item.score * 100) : 0;
+                return `
+                <div style="padding:12px;background:#f8fafc;border-right:4px solid #5fd4dc;border-radius:8px;margin-bottom:10px">
+                  <div style="font-size:13px;font-weight:700;color:#0F4246;margin-bottom:6px">${titleAr}</div>
+                  <div style="font-size:11px;color:#64748b;line-height:1.6">${contentAr.slice(0, 250)}${contentAr.length > 250 ? '...' : ''}</div>
+                  ${scoreVal > 0 ? `<div style="font-size:10px;color:#5fd4dc;margin-top:4px;font-weight:600">تقدير الصلة: ${scoreVal}%</div>` : ''}
+                </div>
+              `}).join('')}
+            `;
+            pdfContent.querySelector('div:last-child').before(tavilySection);
+          }
+        } catch (e) {
+          console.log('Tavily data not available for PDF:', e);
+        }
+        
         // Generate PDF
         const opt = {
           margin: [10, 10, 10, 10],
@@ -4283,7 +4512,8 @@
             scale: 2, 
             useCORS: true, 
             letterRendering: true,
-            logging: false
+            logging: true,
+            backgroundColor: '#ffffff'
           },
           jsPDF: { 
             unit: 'mm', 
@@ -4294,7 +4524,21 @@
           pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
         };
         
+        // Append to body temporarily for rendering
+        pdfContent.style.position = 'absolute';
+        pdfContent.style.left = '-9999px';
+        pdfContent.style.top = '0';
+        document.body.appendChild(pdfContent);
+        
+        // Wait for fonts and images to load
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Generate PDF
         await html2pdf().set(opt).from(pdfContent).save();
+        
+        // Remove from DOM
+        document.body.removeChild(pdfContent);
+        
         toast('تم تحميل التقرير بنجاح ✓');
         
       } catch (e) {
@@ -5251,6 +5495,27 @@
         }).then(r => r.json()).catch(() => ({}));
       }
 
+      // Simple text translation helper using backend
+      async function translateText(text) {
+        if (!text || text.length < 5) return text;
+        // Check if already Arabic
+        const arabicChars = (text.match(/[\u0600-\u06FF]/g) || []).length;
+        if (arabicChars > text.length * 0.3) return text;
+        
+        try {
+          const response = await fetch(`${API}/translate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ text: text.slice(0, 500) })
+          });
+          const data = await response.json();
+          return data.translated || text;
+        } catch (e) {
+          console.log('Translation failed:', e);
+          return text;
+        }
+      }
+
       try {
         // ── 4 targeted research queries — like chat-research.tavily.com ──
         // Use full domain URL in quotes for precision, avoid short brand name ambiguity
@@ -5284,10 +5549,16 @@
         const compResults = compR.status === 'fulfilled' ? (compR.value?.result?.results || []) : [];
         const aiResults = aiR.status === 'fulfilled' ? (aiR.value?.result?.results || []) : [];
         // AI-generated answers from Tavily (like chat-research)
-        const presAnswer = presR.value?.result?.answer || '';
-        const mentionAnswer = mentionR.value?.result?.answer || '';
-        const compAnswer = compR.value?.result?.answer || '';
-        const aiAnswer = aiR.value?.result?.answer || '';
+        let presAnswer = presR.value?.result?.answer || '';
+        let mentionAnswer = mentionR.value?.result?.answer || '';
+        let compAnswer = compR.value?.result?.answer || '';
+        let aiAnswer = aiR.value?.result?.answer || '';
+        
+        // Translate answers to Arabic if they're in English
+        if (presAnswer) presAnswer = await translateText(presAnswer);
+        if (mentionAnswer) mentionAnswer = await translateText(mentionAnswer);
+        if (compAnswer) compAnswer = await translateText(compAnswer);
+        if (aiAnswer) aiAnswer = await translateText(aiAnswer);
 
         // ── Sentiment from mention content + answer ──
         const mentionText = (mentionAnswer + ' ' + mentionResults.map(r => r.content || '').join(' ')).toLowerCase();
@@ -5339,7 +5610,7 @@
             <span style="font-size:9px;color:rgba(255,255,255,0.4);margin-right:auto;background:rgba(255,255,255,0.04);padding:2px 7px;border-radius:5px">تقدير Tavily</span>
           </div>
           <div style="font-size:38px;font-weight:900;color:var(--accent2);line-height:1;margin-bottom:4px">${mentionResults.length}</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">إشارة مكتشفة على הويب</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">إشارة مكتشفة على الويب</div>
           ${mentionDesc}
           <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:10px">
             <div style="width:10px;height:10px;border-radius:50%;background:${sentColor};flex-shrink:0"></div>

@@ -10,35 +10,35 @@ pinned: false
 license: mit
 ---
 
-# 🚀 محرك — Moharek GEO Platform
+#  محرك — Moharek GEO Platform
 
 منصة تحسين محركات البحث بالذكاء الاصطناعي — AI-Powered Generative Engine Optimization Platform
 
-## 🎯 Overview
+##  Overview
 
 Moharek GEO Platform is a comprehensive **Search Growth System** that combines 5 powerful engines to dominate every stage of the customer journey:
 
 ### The 5 Engines
 
-1. **📈 SEO Engine** — Traditional search optimization (Google, Bing, Maps)
-2. **🤖 AI Visibility Engine** — AI search optimization (ChatGPT, Gemini, Perplexity)
-3. **🎯 Ads Engine** — Smart advertising & conversion optimization
-4. **📝 Content Engine** — Multi-channel content creation (TikTok, Instagram, YouTube)
-5. **⭐ Trust Engine** — Reputation & review management
+1. ** SEO Engine** — Traditional search optimization (Google, Bing, Maps)
+2. ** AI Visibility Engine** — AI search optimization (ChatGPT, Gemini, Perplexity)
+3. ** Ads Engine** — Smart advertising & conversion optimization
+4. ** Content Engine** — Multi-channel content creation (TikTok, Instagram, YouTube)
+5. ** Trust Engine** — Reputation & review management
 
-## ✨ Features
+##  Features
 
-- 🔍 **Website Crawler & Auditor** — Deep analysis of your entire website
-- 📊 **GEO Score** — AI visibility scoring system
-- 🔑 **Keyword Extraction** — Smart keyword analysis with AI
-- 🤖 **AI Content Generation** — Powered by Groq & OpenAI
-- 💰 **Paid Ads Dashboard** — Complete campaign management
-- 📋 **JSON-LD Schema** — Automatic structured data generation
-- 📱 **Mobile-Friendly Check** — PageSpeed & responsive analysis
-- 🎯 **SERP Analysis** — Competitor ranking intelligence
-- 📈 **Action Plans** — Prioritized growth roadmaps
+-  **Website Crawler & Auditor** — Deep analysis of your entire website
+-  **GEO Score** — AI visibility scoring system
+-  **Keyword Extraction** — Smart keyword analysis with AI
+-  **AI Content Generation** — Powered by Groq & OpenAI
+-  **Paid Ads Dashboard** — Complete campaign management
+-  **JSON-LD Schema** — Automatic structured data generation
+-  **Mobile-Friendly Check** — PageSpeed & responsive analysis
+-  **SERP Analysis** — Competitor ranking intelligence
+-  **Action Plans** — Prioritized growth roadmaps
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Using the Gradio Interface
 
@@ -59,7 +59,7 @@ Click on **"افتح لوحة التحكم"** (Open Dashboard) to access the com
 - Regional targeting
 - And much more...
 
-## 🛠️ Technology Stack
+##  Technology Stack
 
 - **Backend**: FastAPI + Python 3.12
 - **Frontend**: HTML5 + CSS3 + Vanilla JS
@@ -68,7 +68,7 @@ Click on **"افتح لوحة التحكم"** (Open Dashboard) to access the com
 - **Database**: SQLite + JSON storage
 - **Deployment**: Hugging Face Spaces
 
-## 📡 API Endpoints
+##  API Endpoints
 
 ### Core Endpoints
 
@@ -94,28 +94,28 @@ Click on **"افتح لوحة التحكم"** (Open Dashboard) to access the com
 
 Visit `/api/docs` for complete interactive API documentation (Swagger UI)
 
-## 🌍 Supported Languages
+##  Supported Languages
 
 - Arabic (العربية) — Primary
 - English — Full support
 
-## 🎨 Design System
+##  Design System
 
 - **Primary Color**: Dark Teal (#0F4246)
 - **Accent Color**: Neon Green (#c8f04e)
 - **Secondary**: Cyan (#5fd4dc)
 - **Typography**: Cairo (Arabic), Tajawal (Arabic)
 
-## 📊 Use Cases
+##  Use Cases
 
 ### For Businesses
 
-- 🏥 Medical clinics & healthcare
-- 🍔 Restaurants & F&B
-- 🏢 Real estate agencies
-- 🎓 Education & consulting
-- 🛒 E-commerce stores
-- 💼 B2B services
+-  Medical clinics & healthcare
+-  Restaurants & F&B
+-  Real estate agencies
+-  Education & consulting
+-  E-commerce stores
+-  B2B services
 
 ### For Agencies
 
@@ -124,7 +124,7 @@ Visit `/api/docs` for complete interactive API documentation (Swagger UI)
 - Automated reporting
 - Scalable infrastructure
 
-## 🔐 Environment Variables
+##  Environment Variables
 
 ```bash
 # AI Services
@@ -142,30 +142,30 @@ DATAFORSEO_LOGIN=your_login
 DATAFORSEO_PASSWORD=your_password
 ```
 
-## 📈 Performance
+##  Performance
 
-- ⚡ **Setup Time**: 48 hours
-- 📊 **Average Growth**: +320% in leads
-- 🎯 **Success Rate**: 95%+ client satisfaction
-- 🚀 **Processing Speed**: 50+ pages/minute
+-  **Setup Time**: 48 hours
+-  **Average Growth**: +320% in leads
+-  **Success Rate**: 95%+ client satisfaction
+-  **Processing Speed**: 50+ pages/minute
 
-## 🤝 Contributing
+##  Contributing
 
 We welcome contributions! Please see our contributing guidelines.
 
-## 📄 License
+##  License
 
 MIT License - See LICENSE file for details
 
-## 📞 Contact
+##  Contact
 
-- 🌐 Website: [moharek.com](https://moharek.com)
-- 📧 Email: hello@moharek.com
-- 💬 WhatsApp: [Contact Us](https://wa.me/201012345678)
+-  Website: [moharek.com](https://moharek.com)
+-  Email: hello@moharek.com
+-  WhatsApp: [Contact Us](https://wa.me/201012345678)
 
-## 🙏 Acknowledgments
+##  Acknowledgments
 
-Built with ❤️ by the Moharek team
+Built with  by the Moharek team
 
 Powered by:
 - Hugging Face Spaces

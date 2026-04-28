@@ -1,0 +1,19 @@
+[Unit]
+Description=Moharek GEO Platform - AI-Powered Search Growth System
+After=network.target
+
+[Service]
+Type=simple
+User=ali
+WorkingDirectory=/media/ali/c4aa7682-a327-4640-9138-741c48bc9fc21/home/ali/Downloads/t/geo-platform
+Environment="PATH=/media/ali/c4aa7682-a327-4640-9138-741c48bc9fc21/home/ali/Downloads/t/geo-platform/venv_new/bin"
+ExecStart=/media/ali/c4aa7682-a327-4640-9138-741c48bc9fc21/home/ali/Downloads/t/geo-platform/venv_new/bin/python app.py
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=append:/media/ali/c4aa7682-a327-4640-9138-741c48bc9fc21/home/ali/Downloads/t/geo-platform/logs/server.log
+StandardError=append:/media/ali/c4aa7682-a327-4640-9138-741c48bc9fc21/home/ali/Downloads/t/geo-platform/logs/error.log
+
+[Install]
+WantedBy=multi-user.target

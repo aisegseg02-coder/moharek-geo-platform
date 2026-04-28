@@ -1,34 +1,61 @@
+# Secrets
+.env
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
+*.pyo
+*.pyd
 .Python
-venv/
-venv_new/
-ENV/
-env/
-.venv
-*.log
-.DS_Store
-.env
-*.db
-output/job-*/
-logs/*.log
-.pytest_cache/
-.coverage
-htmlcov/
+*.egg-info/
 dist/
 build/
-*.egg-info/
-.idea/
+
+# Virtual environments
+venv/
+venv_new/
+.venv/
+env/
+
+# Output / data (large, generated)
+output/job-*/
+output/*.db
+output/*.json
+output/history.json
+output/snapshot-*.json
+logs/*.log
+
+# Keep output dir structure
+!output/.gitkeep
+!logs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
 .vscode/
+.idea/
 *.swp
-*.swo
-*~
-# Large binary files
-frontend/images/
-frontend/*.webp
-frontend/*.png
-static/*.webp
-static/*.png
-*.tar.gz
+
+# Certificates / PDFs
+*.pdf
+Certificate-*.pdf
+
+# Large images
+*.webp
+*.png
+*.jpg
+image*.png
+logo-*.webp
+s6s31fy4*.webp
+moharek-logo-v2.png
+moharek-logo.png
+
+# Grafana (not needed for basic deploy)
+grafana/
+
+# Zencoder workflows
+.zencoder/
+.zenflow/
+.env.example

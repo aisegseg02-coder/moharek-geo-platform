@@ -524,7 +524,7 @@
         // Load pricing plans
         async function loadPricingPlans() {
             try {
-                const response = await fetch('http://localhost:8001/api/pricing/plans');
+                const response = await fetch('/api/pricing/plans');
                 const data = await response.json();
                 
                 if (data.ok) {
@@ -587,7 +587,7 @@
             
             // Track tour progress
             if (token) {
-                fetch('http://localhost:8001/api/onboarding/tour/step', {
+                fetch('/api/onboarding/tour/step', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -619,7 +619,7 @@
 
         function completeTour() {
             if (token) {
-                fetch('http://localhost:8001/api/onboarding/tour/complete', {
+                fetch('/api/onboarding/tour/complete', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -627,7 +627,7 @@
                     }
                 }).catch(e => console.error('Error completing tour:', e));
                 
-                fetch('http://localhost:8001/api/onboarding/pricing/shown', {
+                fetch('/api/onboarding/pricing/shown', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,

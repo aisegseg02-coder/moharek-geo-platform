@@ -307,7 +307,7 @@
         // Load user info
         async function loadUserInfo() {
             try {
-                const res = await fetch('http://localhost:8001/api/users/me', {
+                const res = await fetch('/api/users/me', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await res.json();
@@ -322,7 +322,7 @@
         // Fetch Audit Data
         async function refreshAuditData() {
             try {
-                const res = await fetch('http://localhost:8001/api/results', {
+                const res = await fetch('/api/results', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await res.json();

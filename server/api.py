@@ -491,11 +491,13 @@ async def api_results(ts: str | None = None):
 @app.on_event("startup")
 async def startup_event():
     print(" GEO Platform API is ready!")
-    print(f" Access at: http://0.0.0.0:7860")
-    print(f" Health check: http://0.0.0.0:7860/health")
+    port = int(os.environ.get('PORT', 8000))
+    print(f" Access at: http://0.0.0.0:{port}")
+    print(f" Health check: http://0.0.0.0:{port}/health")
     try:
-        admin_email = os.environ.get('ADMIN_EMAIL', 'admin@moharek.com')
-        admin_pass = os.environ.get('ADMIN_PASSWORD', 'moharek2025')
+        from server.settings import config
+        admin_email = config.ADMIN_EMAIL
+        admin_pass = config.ADMIN_PASSWORD
         users = user_mgmt.list_users()
         if not any(u.get('email') == admin_email for u in users):
             uid = user_mgmt.create_user(
@@ -519,50 +521,7 @@ async def index():
         return FileResponse(str(index_file), headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
     return {'ok': True}
 
-@app.get('/{file_path:path}', include_in_schema=False)
-async def serve_static(file_path: str):
-    """Serve static files including SVG, CSS, JS, etc."""
-    if file_path.startswith('api/'):
-        return JSONResponse({'ok': False, 'error': 'not found'}, status_code=404)
-    
-    file_full_path = frontend_dir / file_path
-    
-    try:
-        file_full_path = file_full_path.resolve()
-        if not str(file_full_path).startswith(str(frontend_dir.resolve())):
-            return JSONResponse({'ok': False, 'error': 'forbidden'}, status_code=403)
-    except Exception:
-        return JSONResponse({'ok': False, 'error': 'invalid path'}, status_code=400)
-    
-    if file_full_path.exists() and file_full_path.is_file():
-        media_type = 'application/octet-stream'
-        if file_path.endswith('.svg'):
-            media_type = 'image/svg+xml'
-        elif file_path.endswith('.css'):
-            media_type = 'text/css'
-        elif file_path.endswith('.js'):
-            media_type = 'application/javascript'
-        elif file_path.endswith('.html'):
-            media_type = 'text/html'
-        elif file_path.endswith('.json'):
-            media_type = 'application/json'
-        elif file_path.endswith('.png'):
-            media_type = 'image/png'
-        elif file_path.endswith('.jpg') or file_path.endswith('.jpeg'):
-            media_type = 'image/jpeg'
-        elif file_path.endswith('.gif'):
-            media_type = 'image/gif'
-        elif file_path.endswith('.webp'):
-            media_type = 'image/webp'
-        
-        return FileResponse(str(file_full_path), media_type=media_type, headers={"Cache-Control": "public, max-age=3600"})
-    
-    if not file_path.endswith('.html'):
-        html_path = frontend_dir / f'{file_path}.html'
-        if html_path.exists():
-            return FileResponse(str(html_path), media_type='text/html', headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
-    
-    return JSONResponse({'ok': False, 'error': 'not found'}, status_code=404)
+# Catch-all route moved to end of file to avoid intercepting API routes
 
 
 
@@ -2518,6 +2477,39 @@ class TavilyDeepRequest(BaseModel):
 class TavilyEnrichRequest(BaseModel):
     items: list
 
+class TranslateRequest(BaseModel):
+    text: str
+
+# Translation endpoint
+@app.post('/api/translate')
+async def api_translate(req: TranslateRequest):
+    """Translate text to Arabic using available AI services"""
+    try:
+        from server.tavily_research import translate_to_arabic
+        import os
+        
+        # Check if API keys are configured
+        groq_key = os.getenv('GROQ_API_KEY', '')
+        openai_key = os.getenv('OPENAI_API_KEY', '')
+        
+        has_groq = groq_key and groq_key != 'your_groq_api_key_here' and len(groq_key) > 20
+        has_openai = openai_key and openai_key != 'your_openai_api_key_here' and len(openai_key) > 20
+        
+        if not has_groq and not has_openai:
+            # Return original text with a note
+            return {
+                'ok': False,
+                'translated': req.text,
+                'original': req.text,
+                'note': 'Translation requires GROQ_API_KEY or OPENAI_API_KEY in .env file'
+            }
+        
+        translated = translate_to_arabic(req.text)
+        return {'ok': True, 'translated': translated, 'original': req.text}
+    except Exception as e:
+        print(f"Translation API error: {e}")
+        return JSONResponse({'ok': False, 'error': str(e), 'translated': req.text}, status_code=200)
+
 # 1. Full company research pipeline
 @app.post('/api/tavily/research')
 async def api_tavily_research(req: TavilyResearchRequest):
@@ -2929,6 +2921,36 @@ async def api_tavily_search(req: TavilySearchRequest):
         # Generate helpful answer if missing
         if not answer and results:
             answer = f"وجدت {len(results)} نتيجة ذات صلة بالاستعلام المطلوب."
+        
+        # Translate answer and results to Arabic
+        from server.tavily_research import translate_to_arabic
+        
+        try:
+            if answer:
+                print(f"[Tavily] Translating answer: {answer[:50]}...")
+                translated_answer = translate_to_arabic(answer)
+                if translated_answer and translated_answer != answer:
+                    answer = translated_answer
+                    print(f"[Tavily] Translated to: {answer[:50]}...")
+            
+            # Translate result titles and content
+            for i, result in enumerate(results):
+                if result.get('title'):
+                    original_title = result['title']
+                    translated_title = translate_to_arabic(original_title)
+                    if translated_title and translated_title != original_title:
+                        result['title'] = translated_title
+                        print(f"[Tavily] Translated title {i+1}")
+                
+                if result.get('content'):
+                    original_content = result['content']
+                    translated_content = translate_to_arabic(original_content)
+                    if translated_content and translated_content != original_content:
+                        result['content'] = translated_content
+                        print(f"[Tavily] Translated content {i+1}")
+        except Exception as e:
+            print(f"[Tavily] Translation error: {e}")
+            # Continue without translation if it fails
         
         return {
             'ok': True,
@@ -3749,3 +3771,52 @@ async def api_chat(req: ChatRequest):
         }, status_code=500)
 
 print("✅ Enhanced features API endpoints loaded successfully")
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CATCH-ALL ROUTE — MUST BE LAST TO AVOID INTERCEPTING API ROUTES
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.get('/{file_path:path}', include_in_schema=False)
+async def serve_static(file_path: str):
+    """Serve static files including SVG, CSS, JS, etc."""
+    if file_path.startswith('api/'):
+        return JSONResponse({'ok': False, 'error': 'not found'}, status_code=404)
+    
+    file_full_path = frontend_dir / file_path
+    
+    try:
+        file_full_path = file_full_path.resolve()
+        if not str(file_full_path).startswith(str(frontend_dir.resolve())):
+            return JSONResponse({'ok': False, 'error': 'forbidden'}, status_code=403)
+    except Exception:
+        return JSONResponse({'ok': False, 'error': 'invalid path'}, status_code=400)
+    
+    if file_full_path.exists() and file_full_path.is_file():
+        media_type = 'application/octet-stream'
+        if file_path.endswith('.svg'):
+            media_type = 'image/svg+xml'
+        elif file_path.endswith('.css'):
+            media_type = 'text/css'
+        elif file_path.endswith('.js'):
+            media_type = 'application/javascript'
+        elif file_path.endswith('.html'):
+            media_type = 'text/html'
+        elif file_path.endswith('.json'):
+            media_type = 'application/json'
+        elif file_path.endswith('.png'):
+            media_type = 'image/png'
+        elif file_path.endswith('.jpg') or file_path.endswith('.jpeg'):
+            media_type = 'image/jpeg'
+        elif file_path.endswith('.gif'):
+            media_type = 'image/gif'
+        elif file_path.endswith('.webp'):
+            media_type = 'image/webp'
+        
+        return FileResponse(str(file_full_path), media_type=media_type, headers={"Cache-Control": "public, max-age=3600"})
+    
+    if not file_path.endswith('.html'):
+        html_path = frontend_dir / f'{file_path}.html'
+        if html_path.exists():
+            return FileResponse(str(html_path), media_type='text/html', headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+    
+    return JSONResponse({'ok': False, 'error': 'not found'}, status_code=404)

@@ -121,6 +121,70 @@ class TavilyKeyManager:
 # Global key manager instance
 key_manager = TavilyKeyManager()
 
+# Translation function using Groq or OpenAI
+def translate_to_arabic(text: str) -> str:
+    """Translate English text to Arabic using available AI services"""
+    if not text or len(text.strip()) < 3:
+        return text
+    
+    # Check if already Arabic
+    import re
+    arabic_chars = len(re.findall(r'[\u0600-\u06FF]', text))
+    if arabic_chars > len(text) * 0.3:  # If more than 30% Arabic, skip
+        return text
+    
+    # Try Groq first
+    try:
+        groq_key = os.getenv('GROQ_API_KEY')
+        if groq_key and groq_key != 'your_groq_api_key_here' and len(groq_key) > 20:
+            from groq import Groq
+            client = Groq(api_key=groq_key)
+            
+            completion = client.chat.completions.create(
+                model='llama-3.1-8b-instant',
+                messages=[
+                    {'role': 'user', 'content': f'Translate to Arabic only, no explanations:\n{text[:800]}'}
+                ],
+                temperature=0.1,
+                max_completion_tokens=1000
+            )
+            
+            translated = completion.choices[0].message.content.strip()
+            translated = re.sub(r'^(Translation:|الترجمة:|Here is the translation:)\s*', '', translated, flags=re.IGNORECASE)
+            if translated and len(translated) > 5:
+                print(f"[Translation] Groq success: {text[:30]}... -> {translated[:30]}...")
+                return translated
+    except Exception as e:
+        print(f"[Translation] Groq error: {e}")
+    
+    # Try OpenAI as fallback
+    try:
+        openai_key = os.getenv('OPENAI_API_KEY')
+        if openai_key and openai_key != 'your_openai_api_key_here' and len(openai_key) > 20:
+            import openai
+            client = openai.OpenAI(api_key=openai_key)
+            
+            response = client.chat.completions.create(
+                model='gpt-4o-mini',
+                messages=[
+                    {'role': 'system', 'content': 'أنت مترجم محترف. ترجم النص إلى العربية فقط بدون شرح.'},
+                    {'role': 'user', 'content': text[:800]}
+                ],
+                temperature=0.1,
+                max_tokens=1000
+            )
+            
+            translated = response.choices[0].message.content.strip()
+            if translated and len(translated) > 5:
+                print(f"[Translation] OpenAI success: {text[:30]}... -> {translated[:30]}...")
+                return translated
+    except Exception as e:
+        print(f"[Translation] OpenAI error: {e}")
+    
+    # If both fail, return original
+    print(f"[Translation] No translation available, returning original")
+    return text
+
 def _client_with_retry(max_retries: int = 2):
     """Get Tavily client with automatic key rotation on errors"""
     from tavily import TavilyClient

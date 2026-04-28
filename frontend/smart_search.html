@@ -663,7 +663,7 @@
 
             try {
                 // Call Tavily search API
-                const response = await fetch('http://localhost:8001/api/tavily/search', {
+                const response = await fetch('/api/tavily/search', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

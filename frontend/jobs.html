@@ -344,7 +344,7 @@
 
     async function loadUserInfo() {
       try {
-        const res = await fetch('http://localhost:8001/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        const res = await fetch('/api/users/me', { headers: { 'Authorization': `Bearer ${token}` } });
         if (res.ok) {
           const data = await res.json();
           document.getElementById('userNameNav').textContent = data.username || 'مستخدم';
@@ -370,7 +370,7 @@
       btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> جارٍ التجهيز...';
 
       try {
-        const r = await fetch('http://localhost:8001/api/jobs', {
+        const r = await fetch('/api/jobs', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ url, org_name: org, org_url: url, max_pages: pages, runs: 1 })
@@ -438,7 +438,7 @@
               }
 
               // Fast fetch for quick recommendations snippet
-              const recRes = await fetch('http://localhost:8001/api/recommendations', {
+              const recRes = await fetch('/api/recommendations', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ job_id: jobId, api_keys: {} })

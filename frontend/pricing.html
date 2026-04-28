@@ -613,7 +613,7 @@
 
         async function loadPricingPlans() {
             try {
-                const response = await fetch('http://localhost:8001/api/pricing/plans');
+                const response = await fetch('/api/pricing/plans');
                 const data = await response.json();
                 
                 if (data.ok) {

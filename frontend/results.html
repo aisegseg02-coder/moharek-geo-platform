@@ -195,7 +195,7 @@
         const resData=await resRes.json();
         if(!resData.ok)throw new Error('فشل تحميل النتائج');
 
-        const recRes=await fetch('http://localhost:8001/api/recommendations',{
+        const recRes=await fetch('/api/recommendations',{
           method:'POST',
           headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
           body:JSON.stringify({job_id:jobId,api_keys:{}})

@@ -23,7 +23,7 @@
 
     isChecking = true;
     try {
-      const res = await fetch('http://localhost:8001/api/users/me', {
+      const res = await fetch('/api/users/me', {
         headers: { 'Authorization': 'Bearer ' + token }
       });
 
